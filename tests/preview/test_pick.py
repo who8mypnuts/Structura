@@ -8,6 +8,7 @@ from structura.core.build.api import build_scene
 from structura.core.lang.api import compile_script
 from structura.core.scene.camera import Camera
 from structura.preview.pick import camera_ray, pick
+from tests.render.test_v2_solids import _knot_beads, _knot_scene
 
 SCENE = build_scene(compile_script("3 * { x 2 } box\n{ y 3 s 0.5 } sphere\n").program).scene
 
@@ -24,3 +25,10 @@ def test_misses_and_nearest_hits() -> None:
     assert pick(SCENE, np.array([0.5, -5.0, 0.5]), np.array([1.0, 0.0, 0.0])) is None
     hit = pick(SCENE, np.array([-5.0, 0.5, 0.5]), np.array([1.0, 0.0, 0.0]))  # along the row of boxes
     assert hit is not None and hit[0] == 0 and np.isclose(hit[1], 7.0)
+
+
+def test_a_knot_is_picked_as_its_unit_cube_frame() -> None:
+    """A knot is pickable like every other kind: pick() slab-tests each instance's own [0,1]³ frame."""
+    knot = _knot_scene(_knot_beads(True), True)  # a ring of radius 0.25 at z = 0.5, tube radius 0.1
+    hit = pick(knot, np.array([0.5, 0.75, 5.0]), np.array([0.0, 0.0, -1.0]))  # through the tube's top
+    assert hit is not None and hit[0] == 0 and np.isclose(hit[1], 4.0)  # the frame's top face at z = 1

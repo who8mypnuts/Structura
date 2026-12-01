@@ -88,6 +88,8 @@ class TemplateExport:
         compiled = self._compiled["mesh" if kind == "mesh" else name]  # 1.5 always uses the untagged mesh text
         if kind == "template":
             return compiled.render({})
+        if kind not in VALUES:
+            return ""  # no 1.5 placeholder set: a knot is drawn by the mesh exporters, not by a template
         values = VALUES[kind](scene, i)
         if "{uid}" in compiled.uses:
             values["{uid}"] = f"{UID_PREFIX[kind]}{self._uid}"

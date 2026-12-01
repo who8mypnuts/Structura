@@ -11,9 +11,12 @@ import pytest
 from structura.compute.cpu import CpuBackend
 from structura.core.build.api import build_scene
 from structura.core.lang.api import compile_script
+from structura.core.scene.ir import KNOT_AUX_STRIDE, PrimitiveKind, SceneIR
 from structura.core.scene.material import Material
 from structura.render.api import prepare, render, script_settings
+from structura.render.config import scene_frame
 from structura.render.emitters import NO_EMITTER
+from structura.render.kernels.layout import E_AREA, E_GEO, E_KIND
 
 WHITE_DIFFUSE = Material(base=(1.0, 1.0, 1.0), roughness=1.0, specular=0.0)
 HEADER = "#version 2\nenvironment { type color color #000000 }\nmaterial lamp { emission #ffffff 4 }\n"
@@ -63,3 +66,72 @@ def test_triangles_emit_too() -> None:
     assert kinds == [1.0, 2.0]  # the box and the triangle
     settings = replace(script_settings(scene), width=16, height=12, samples=4, samples_per_pass=4, frame=True)
     assert np.isfinite(render(prepared, settings, CpuBackend()).image).all()
+
+
+KNOT_BEADS, KNOT_RADIUS = 16, 0.1
+GLOW = Material(base=(1.0, 1.0, 1.0), emission=(1.0, 1.0, 1.0), emission_strength=20.0)
+DARK = Material(base=(1.0, 1.0, 1.0), emission=(1.0, 1.0, 1.0), emission_strength=0.0)
+KNOT_DECLARED = {"glow": GLOW, "floor": WHITE_DIFFUSE}
+
+
+def _ring(beads: int = KNOT_BEADS) -> list[tuple[float, float, float]]:
+    """A closed bead ring in the knot's own unit-cube frame (the tube's radius is KNOT_RADIUS)."""
+    return [
+        (0.5 + 0.25 * np.cos(2 * np.pi * i / beads), 0.5 + 0.25 * np.sin(2 * np.pi * i / beads), 0.5)
+        for i in range(beads)
+    ]
+
+
+def _knot_above_floor() -> SceneIR:
+    """One knot (a bead ring) and the white floor box under it, one tag each."""
+    beads = _ring()
+    payload = np.zeros(KNOT_AUX_STRIDE, np.float32)
+    payload[0] = len(beads)
+    for i, (x, y, z) in enumerate(beads):
+        payload[1 + 3 * i], payload[2 + 3 * i], payload[3 + 3 * i] = x, y, z
+    payload[3 * len(beads) + 1], payload[3 * len(beads) + 2] = 1.0, KNOT_RADIUS  # closed, tube radius
+    xform = np.zeros((2, 3, 4), np.float32)
+    xform[0] = np.eye(3, 4, dtype=np.float32)
+    xform[1] = np.array([[20, 0, 0, -9.5], [0, 0.1, 0, -0.6], [0, 0, 20, -9.5]], np.float32)  # top face at -0.5
+    return SceneIR(
+        kind=np.array([PrimitiveKind.KNOT, PrimitiveKind.BOX], np.uint8),
+        xform=xform,
+        rgba=np.ones((2, 4), np.float32),
+        tag=np.array([0, 1], np.int32),  # glow, floor
+        source=np.zeros(2, np.int32),
+        generation=np.zeros(2, np.int32),
+        aux=np.array([0, -1], np.int32),
+        aux_data=np.zeros((1, 13), np.float32),
+        aux_k=payload[None, :].copy(),
+        tags=("glow", "floor"),
+    )
+
+
+def _knot_tube_area() -> float:
+    """The tube's lateral area 2πr·L (L: the bead ring's polyline length) — what the emitter declares."""
+    beads = np.array(_ring(), np.float32)
+    spans = np.diff(np.vstack([beads, beads[:1]]), axis=0)
+    return float(2 * np.pi * KNOT_RADIUS * np.linalg.norm(spans, axis=1).sum())
+
+
+def test_a_knot_is_packed_as_a_tube_light() -> None:
+    prepared = prepare(_knot_above_floor(), declared=KNOT_DECLARED)
+    emit = prepared.emitters.emit_f
+    assert len(prepared.emitters) == 1
+    assert emit[0, E_KIND] == 3.0  # the knot kind
+    assert emit[0, E_GEO] == 0.0 and emit[0, E_GEO + 1] == pytest.approx(KNOT_RADIUS)  # payload row, radius
+    assert emit[0, E_AREA] == pytest.approx(_knot_tube_area(), rel=1e-5)
+
+
+def test_an_emissive_knot_lights_the_floor() -> None:
+    scene = _knot_above_floor()
+    settings = replace(script_settings(scene), width=16, height=16, samples=32, samples_per_pass=32,
+                       integrator="path", max_bounces=2, sun_irradiance=(0.0, 0.0, 0.0))  # fmt: skip
+    means = []
+    for lamp in (GLOW, DARK):
+        prepared = prepare(scene, declared={"glow": lamp, "floor": WHITE_DIFFUSE})
+        frame = scene_frame(prepared.scene_settings, settings, prepared.lo, prepared.hi, None)
+        image = render(prepared, settings, CpuBackend(), frame).image
+        means.append(float(image[6:10, 6:10].mean()))
+    lit, unlit = means
+    assert lit > 10 * unlit, f"the emissive knot does not light the floor ({lit} vs {unlit})"

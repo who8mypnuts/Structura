@@ -12,15 +12,15 @@ u32). The BVH is built over primitive world AABBs. Layouts (the sizes and kinds 
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
 from ..core.color import srgb_to_linear
 from ..core.geometry.triangles import scene_triangles
 from ..core.geometry.v2_shapes import tube_ends
+from ..core.scene.ir import KNOT_AUX_STRIDE, SceneIR
 from ..core.scene.ir import PrimitiveKind as K
-from ..core.scene.ir import SceneIR
 from .kernels.scene import (  # the layouts the kernels read (one definition)
     PF_GENERATION,
     PRIM_F,
@@ -31,7 +31,7 @@ from .kernels.scene import (  # the layouts the kernels read (one definition)
     RK_SPHERE,
     RK_TRIANGLE,
 )
-from .kernels.solids import RK_CYLINDER, RK_ELLIPSOID, RK_TORUS
+from .kernels.solids import RK_CYLINDER, RK_ELLIPSOID, RK_KNOT, RK_TORUS
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,7 @@ class PackedScene:
     tri_f: np.ndarray  # float32[T, 9]
     lo: np.ndarray  # float32[P, 3] world AABB
     hi: np.ndarray  # float32[P, 3]
+    knot_f: np.ndarray = field(default_factory=lambda: np.zeros((0, KNOT_AUX_STRIDE), np.float32))  # the knot payloads
 
     def __len__(self) -> int:
         return int(self.prim_f.shape[0])
@@ -138,6 +139,16 @@ def _solids(ctx: _Ctx, rows: np.ndarray, kind: int, shape: np.ndarray | float) -
     return f, u, lo, hi
 
 
+def _knots(ctx: _Ctx, rows: np.ndarray) -> tuple[np.ndarray, ...]:
+    """Knot primitives: the payload row (bead count, beads, closed, radius) in the shape slot, the knot's own
+    world AABB being its beads' frame (the tube lives in the unit cube like every primitive)."""
+    f, u = ctx.records(RK_KNOT, rows)
+    f[:, :12] = inverse_rows(ctx.scene.xform[rows])
+    f[:, 16] = ctx.scene.aux[rows]
+    lo, hi = box_bounds(ctx.scene.xform[rows])
+    return f, u, lo, hi
+
+
 def _triangles(ctx: _Ctx) -> tuple[np.ndarray, ...]:
     tri, owners = scene_triangles(ctx.scene)
     f, u = ctx.records(RK_TRIANGLE, owners)
@@ -162,6 +173,7 @@ def pack_scene(scene: SceneIR, options: PackOptions | None = None) -> PackedScen
         _solids(ctx, rows[K.CYLINDER], RK_CYLINDER, 1.0),
         _solids(ctx, rows[K.CONE], RK_CYLINDER, np.maximum(scene.params(rows[K.CONE]), 0.0)),
         _solids(ctx, rows[K.TORUS], RK_TORUS, np.clip(scene.params(rows[K.TORUS]), 1e-3, 1.0) / 2),
+        _knots(ctx, rows[K.KNOT]),
     ]
     f_t, u_t, lo_t, hi_t, tri = _triangles(ctx)
     parts.append((f_t, u_t, lo_t, hi_t))
@@ -170,4 +182,4 @@ def pack_scene(scene: SceneIR, options: PackOptions | None = None) -> PackedScen
     lo = np.concatenate([p[2] for p in parts]).astype(np.float32)
     hi = np.concatenate([p[3] for p in parts]).astype(np.float32)
     prim_f[prim_u[:, 0] == RK_GRID, 16] = opt.grid_width
-    return PackedScene(prim_f, prim_u, tri, lo, hi)
+    return PackedScene(prim_f, prim_u, tri, lo, hi, ctx.scene.aux_k)

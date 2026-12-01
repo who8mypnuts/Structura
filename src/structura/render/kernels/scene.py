@@ -24,7 +24,7 @@ from structura.kernels.skl import (
 from .buffers import SceneBufs
 from .hit import NO_HIT, Hit, miss, normal_to_world, safe_inverse, to_object
 from .shapes import box_face_normal, capsule_hit, on_grid_edge, sphere_hit, triangle_hit, unit_box_span
-from .solids import RK_CYLINDER, RK_ELLIPSOID, RK_TORUS, hit_cylinder, hit_ellipsoid, hit_torus
+from .solids import RK_CYLINDER, RK_ELLIPSOID, RK_KNOT, RK_TORUS, hit_cylinder, hit_ellipsoid, hit_knot, hit_torus
 
 PRIM_F = 24
 PF_GENERATION = 23  # prim_f slot of the instance's generation (the debug_generation model; render/pack.py)
@@ -57,7 +57,15 @@ def hit_box(prim_f: Buf[f32], base: u32, o: vec3, d: vec3, t_min: f32, t_max: f3
 
 @func(exact=True)
 def hit_prim(
-    prim: u32, o: vec3, d: vec3, t_min: f32, t_max: f32, prim_f: Buf[f32], prim_u: Buf[u32], tri_f: Buf[f32]
+    prim: u32,
+    o: vec3,
+    d: vec3,
+    t_min: f32,
+    t_max: f32,
+    prim_f: Buf[f32],
+    prim_u: Buf[u32],
+    tri_f: Buf[f32],
+    knot_f: Buf[f32],
 ) -> Hit:
     base = prim * PRIM_F
     kind = prim_u[prim * PRIM_U]
@@ -74,6 +82,8 @@ def hit_prim(
         h = hit_cylinder(prim_f, base, o, d, t_min, t_max)
     elif kind == RK_TORUS:
         h = hit_torus(prim_f, base, o, d, t_min, t_max)
+    elif kind == RK_KNOT:
+        h = hit_knot(prim_f, base, o, d, t_min, t_max, knot_f)
     elif kind == RK_CAPSULE:
         a = vec3(prim_f[base + 16], prim_f[base + 17], prim_f[base + 18])
         b = vec3(prim_f[base + 19], prim_f[base + 20], prim_f[base + 21])
@@ -132,7 +142,7 @@ def hit_leaf(
         prim = sc.order[k]
         if skipped(prim, flags, exclude, sc.prim_f, sc.prim_u):
             continue
-        h = hit_prim(prim, o, d, t_min, result.t, sc.prim_f, sc.prim_u, sc.tri_f)
+        h = hit_prim(prim, o, d, t_min, result.t, sc.prim_f, sc.prim_u, sc.tri_f, sc.knot_f)
         if h.t < result.t:
             result = h
             if (flags & u32(TRACE_ANY)) != u32(0):

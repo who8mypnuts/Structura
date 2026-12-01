@@ -6,12 +6,13 @@ import numpy as np
 import pytest
 
 from structura.core.build.api import build_scene
+from structura.core.build.krules import PRIM_KNOT
 from structura.core.errors import BuildError, UnresolvedRuleError
 from structura.core.geometry.tessellate import tessellate
 from structura.core.lang.analysis import analyze
 from structura.core.lang.api import compile_script
+from structura.core.scene.ir import KNOT_AUX_STRIDE, SceneIR
 from structura.core.scene.ir import PrimitiveKind as K
-from structura.core.scene.ir import SceneIR
 from structura.preview.instances import preview_scene
 
 
@@ -24,6 +25,17 @@ def test_v2_primitives_build_with_their_parameters() -> None:
     kinds = [K(k) for k in scene.kind]
     assert kinds == [K.CYLINDER, K.CONE, K.CONE, K.TORUS, K.TORUS, K.ELLIPSOID, K.TUBE]
     assert np.allclose(scene.params(np.arange(len(scene))), [0, 0, 0.5, 0.2, 0.3, 0, 0.2])
+
+
+def test_a_knot_allocates_a_row_of_the_knot_aux_table() -> None:
+    """Phase 1: a knot gets its own payload row (12 KB, so not the classic 13-float aux table). There is no script
+    spelling yet — Phase 2 — so the compiled primitive id is patched to the knot's catalog id."""
+    program = compile_script("#version 2\nbox\n").program
+    program.rule_prim[...] = PRIM_KNOT
+    scene = build_scene(program).scene
+    assert [K(k) for k in scene.kind] == [K.KNOT]
+    assert scene.aux.tolist() == [0] and scene.aux_data.shape[0] == 0  # no classic aux row
+    assert scene.aux_k.shape == (1, KNOT_AUX_STRIDE)  # one knot payload row
 
 
 def test_v1_keeps_its_meaning() -> None:

@@ -108,7 +108,7 @@ class UsdExporter(Exporter):
             inst = _instancer(stage, f"{ROOT}/{group.kind.name.title()}s_{group.material}", group, scene)
             bind(inst.GetPrim(), looks[group.material])
         self._curves_points(stage, job)
-        rest = sheared | np.isin(scene.kind, (K.GRID, K.MESH, K.TRIANGLE, *V2_KINDS))
+        rest = sheared | np.isin(scene.kind, (K.GRID, K.MESH, K.TRIANGLE, K.KNOT, *V2_KINDS))
         placed = np.zeros(len(scene), bool)
         if job.options["shear"] == "matrix":
             placed = matrix_instances(stage, job, rest, looks, mat_of_row)

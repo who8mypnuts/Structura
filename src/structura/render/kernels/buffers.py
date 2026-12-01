@@ -21,3 +21,4 @@ class SceneBufs:
     emit_f: Buf[f32]  # emissive primitives as lights, then their selection CDF by power (render/emitters.py)
     prim_emit: Buf[u32]  # primitive → its emitter record (NO_EMITTER if it does not emit)
     photon_f: Buf[f32]  # caustic photon map: hash table, then photons (render/photons.py)
+    knot_f: Buf[f32]  # knot payloads (render/pack.py): one row per knot (bead count, beads, closed, radius)

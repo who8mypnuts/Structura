@@ -54,6 +54,8 @@ def with_ground(
     f[0, 12:15], f[0, 15] = srgb_to_linear(np.asarray(ground.color, np.float32)), 1.0
     u[0, 0], u[0, 1], u[0, 2] = RK_BOX, len(existing), row
     g_lo, g_hi = box_bounds(xform)
-    grown = PackedScene(np.concatenate([packed.prim_f, f]), np.concatenate([packed.prim_u, u]), packed.tri_f,
-                        np.concatenate([packed.lo, g_lo]), np.concatenate([packed.hi, g_hi]))  # fmt: skip
+    grown = PackedScene(
+        np.concatenate([packed.prim_f, f]), np.concatenate([packed.prim_u, u]), packed.tri_f,
+        np.concatenate([packed.lo, g_lo]), np.concatenate([packed.hi, g_hi]), packed.knot_f,
+    )  # fmt: skip
     return grown, replace(materials, materials=(*existing, ground.material()))

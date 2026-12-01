@@ -40,6 +40,7 @@ from .layout import (
     ST_NEED,
     ST_NEV,
     ST_NEXTLEN,
+    ST_NKNOTS,
     ST_NOUT,
     ST_OBJECTS,
     ST_STATUS,
@@ -66,12 +67,19 @@ def _culled(work, ctl, ctl_f) -> bool:  # type: ignore[no-untyped-def]
 
 
 @kernel
-def _room(ctl, rule: int, n_len: int, n_cap: int, out_cap: int, aux_cap: int, ev_cap: int, limits) -> int:  # type: ignore[no-untyped-def]
+def _room(  # type: ignore[no-untyped-def]
+    ctl, rule: int, n_len: int, n_cap: int, out_cap: int, aux_cap: int, knot_cap: int, ev_cap: int, limits
+) -> int:
     """limits[r] = (max children, max events) of one application of rule r."""
     if n_len + limits[rule, 0] > n_cap:
         ctl[ST_NEED] = n_len + limits[rule, 0]
         return NEED_STATE
-    if ctl[ST_NOUT] + 1 > out_cap or ctl[ST_NAUX] + 1 > aux_cap or ctl[ST_NEV] + limits[rule, 1] > ev_cap:
+    if (
+        ctl[ST_NOUT] + 1 > out_cap
+        or ctl[ST_NAUX] + 1 > aux_cap
+        or ctl[ST_NKNOTS] + 1 > knot_cap
+        or ctl[ST_NEV] + limits[rule, 1] > ev_cap
+    ):
         return NEED_OUT
     return RUNNING
 
@@ -115,6 +123,7 @@ def step_bfs(tables, buf_a, buf_b, work, outbuf, ctl, ctl_f, md, geo, col, count
             nxt.i.shape[0],
             outbuf.kind.shape[0],
             outbuf.aux_f.shape[0],
+            outbuf.aux_k.shape[0],
             outbuf.events.shape[0],
             limits,
         )
@@ -158,6 +167,7 @@ def step_dfs(tables, buf_a, buf_b, work, outbuf, ctl, ctl_f, md, geo, col, count
             buf_a.i.shape[0],
             outbuf.kind.shape[0],
             outbuf.aux_f.shape[0],
+            outbuf.aux_k.shape[0],
             outbuf.events.shape[0],
             limits,
         )

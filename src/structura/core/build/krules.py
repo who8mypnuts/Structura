@@ -43,6 +43,7 @@ from .layout import (
     ST_NEED,
     ST_NEV,
     ST_NEWSEED,
+    ST_NKNOTS,
     ST_NOUT,
     ST_OBJECTS,
     ST_POOL,
@@ -53,6 +54,7 @@ from .layout import (
 RULE_CUSTOM, RULE_AMBIGUOUS = 0, 1
 PRIM_MESH, PRIM_TEMPLATE, PRIM_TRIANGLE = 3, 7, 8  # catalog ids (v1's cylinder, id 2, is drawn like v2's)
 PRIM_CONE, PRIM_TORUS, PRIM_TUBE = 10, 11, 13  # v2 primitives with a bracket parameter (catalog ids)
+PRIM_KNOT = 14  # Phase 1: a knot (beads + closure + radius + colour via the dedicated knot aux table)
 OP_EVENT, OP_ERROR, OP_MAXDEPTH, OP_MAXOBJECTS, OP_MINSIZE, OP_MAXSIZE = 1, 2, 3, 4, 5, 6
 OP_SEED_INT, OP_SEED_INITIAL, OP_SYNCRANDOM, OP_COLORPOOL = 7, 8, 9, 10
 MAX_RETIREMENT_CHAIN = 100000
@@ -200,7 +202,12 @@ def emit(tables, r: int, work, outbuf, ctl) -> int:  # type: ignore[no-untyped-d
     _matrix(f, F_M, outbuf.xf, n)
     red, green, blue = hsv_to_rgb32(f[0, F_HSV], f[0, F_HSV + 1], f[0, F_HSV + 2])
     outbuf.rgba[n, 0], outbuf.rgba[n, 1], outbuf.rgba[n, 2], outbuf.rgba[n, 3] = red, green, blue, f[0, F_ALPHA]
-    if prim == PRIM_MESH or prim == PRIM_TRIANGLE or has_param(prim):
+    if prim == PRIM_KNOT:
+        # Phase 1: a knot allocates a row of the dedicated knot aux table (beads / closure / radius), which has
+        # its own counter — a knot payload is 3075 floats, far too big to be sized with the classic aux table.
+        outbuf.aux[n] = ctl[ST_NKNOTS]
+        ctl[ST_NKNOTS] += 1
+    elif prim == PRIM_MESH or prim == PRIM_TRIANGLE or has_param(prim):
         _aux_row(tables, r, work, outbuf, ctl[ST_NAUX])
         outbuf.aux[n] = ctl[ST_NAUX]
         ctl[ST_NAUX] += 1

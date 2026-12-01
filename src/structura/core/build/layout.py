@@ -10,6 +10,8 @@ from typing import NamedTuple
 
 import numpy as np
 
+from ..scene.ir import KNOT_AUX_STRIDE
+
 ABSENT = np.int32(-(2**31))  # "rule not in the depth map"
 
 # ctl (int64) slots
@@ -17,6 +19,7 @@ ST_STATUS, ST_GEN, ST_OBJECTS, ST_MAXGEN, ST_MAXOBJ, ST_SYNC, ST_INITSEED = 0, 1
 ST_CURLEN, ST_NEXTLEN, ST_CURSOR, ST_CUR_A, ST_POOL, ST_NOUT, ST_NAUX = 7, 8, 9, 10, 11, 12, 13
 ST_NEV, ST_ERROR, ST_MAXTERM, ST_MINTERM, ST_SEEDCHG, ST_NEWSEED, ST_GENOPEN = 14, 15, 16, 17, 18, 19, 20
 ST_SYNCSEED, ST_DFS, ST_APPLIED, ST_NEED = 21, 22, 23, 24
+ST_NKNOTS = 25  # rows used in the knot payload table (its own counter: a knot row is far bigger than a classic one)
 CTL_SIZE = 32
 # ctl_f (float64) slots
 CF_MINDIM, CF_MAXDIM = 0, 1
@@ -46,10 +49,14 @@ class OutBuf(NamedTuple):
     tag: np.ndarray  # int32[N]
     src: np.ndarray  # int32[N]
     gen: np.ndarray  # int32[N]
-    aux: np.ndarray  # int32[N] row in aux_f or -1
+    aux: np.ndarray  # int32[N] row in aux_f (mesh / triangle / param) or in aux_k (knot) or -1
     aux_f: np.ndarray  # float32[M,13] mesh: prev base,d1,d2 (9) + prev rgba (4); triangle: p1,p2,p3 (9);
     #                    cone / torus / tube: the bracket parameter (1)
+    aux_k: np.ndarray  # float32[M,KNOT_AUX_STRIDE] knot payload rows (bead count, beads, closed, radius)
     events: np.ndarray  # int32[E,3] (event index, generation, primitives emitted before it)
+
+
+KNOT_ROWS = 8  # knot payload rows allocated up front (each grows by doubling, only when a knot is emitted)
 
 
 def state_buffer(capacity: int, slots: int, mesh: bool) -> StateBuf:
@@ -71,6 +78,7 @@ def out_buffer(capacity: int, aux: int, events: int) -> OutBuf:
         np.zeros(n, np.int32),
         np.full(n, -1, np.int32),
         np.zeros((max(1, aux), 13), np.float32),
+        np.zeros((KNOT_ROWS, KNOT_AUX_STRIDE), np.float32),
         np.zeros((max(1, events), 3), np.int32),
     )
 
@@ -90,7 +98,9 @@ def _resized(arr: np.ndarray, used: int, capacity: int) -> np.ndarray:
     return new
 
 
-def grow_out(out: OutBuf, n: int, n_aux: int, n_ev: int, cap: int, cap_aux: int, cap_ev: int) -> OutBuf:
+def grow_out(  # noqa: PLR0913, PLR0917 - one length and one capacity per output buffer
+    out: OutBuf, n: int, n_aux: int, n_knot: int, n_ev: int, cap: int, cap_aux: int, cap_knots: int, cap_ev: int
+) -> OutBuf:
     return OutBuf(
         _resized(out.kind, n, cap),
         _resized(out.xf, n, cap),
@@ -100,5 +110,6 @@ def grow_out(out: OutBuf, n: int, n_aux: int, n_ev: int, cap: int, cap_aux: int,
         _resized(out.gen, n, cap),
         _resized(out.aux, n, cap),
         _resized(out.aux_f, n_aux, cap_aux),
+        _resized(out.aux_k, n_knot, cap_knots),
         _resized(out.events, n_ev, cap_ev),
     )

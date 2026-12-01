@@ -177,6 +177,7 @@ def launch_args(prepared: Prepared, frame: Frame) -> dict[str, Any]:
         "emit_f": _joined(prepared.emitters.emit_f, prepared.emitters.emit_cdf),
         "prim_emit": _nonempty(prepared.emitters.prim_emit, np.uint32),
         "photon_f": np.zeros(1, np.float32),
+        "knot_f": _nonempty(prepared.packed.knot_f, np.float32),
         "pixel_mask": initial_mask(st.width, st.height, st.region),
         "accum": new_film(st.width, st.height),
         "row0": 0,

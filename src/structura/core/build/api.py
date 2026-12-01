@@ -10,6 +10,7 @@ import numpy as np
 from ..lang.compile.program import RuleProgram
 from ..scene.ir import LEGACY_KIND, SceneIR
 from .driver import BuildSession, BuildStats
+from .layout import ST_NAUX, ST_NEV, ST_NKNOTS
 
 SLICE_BUDGET = 20_000  # rule applications per kernel call
 
@@ -32,7 +33,7 @@ def scene_of(session: BuildSession) -> SceneIR:
         vectors[:, 3],
         vectors[:, 0],
     )
-    n_aux, n_ev = int(session.ctl[13]), int(session.ctl[14])
+    n_aux, n_knot, n_ev = int(session.ctl[ST_NAUX]), int(session.ctl[ST_NKNOTS]), int(session.ctl[ST_NEV])
     events = tuple((program.events[int(e)], int(g), int(k)) for e, g, k in outbuf.events[:n_ev])
     return SceneIR(
         LEGACY_KIND[outbuf.kind[:n]],
@@ -43,6 +44,7 @@ def scene_of(session: BuildSession) -> SceneIR:
         outbuf.gen[:n].copy(),
         outbuf.aux[:n].copy(),
         outbuf.aux_f[:n_aux].copy(),
+        outbuf.aux_k[:n_knot].copy(),
         program.tags,
         events,
         program.declarations,

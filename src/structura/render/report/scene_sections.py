@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from ...core.build.driver import BuildStats
+from ...core.geometry.tessellate import TessOptions
 from ...core.geometry.unit_shapes import unit_box, unit_cylinder, unit_sphere, unit_torus
 from ...core.scene.ir import PrimitiveKind, SceneIR
 from ...core.scene.vectors import fmt_vec
@@ -21,6 +22,26 @@ def _triangles_per_instance() -> dict[PrimitiveKind, int]:
     sphere, cylinder = unit_sphere().triangles, unit_cylinder().triangles
     return {K.BOX: unit_box().triangles, K.SPHERE: sphere, K.ELLIPSOID: sphere, K.CYLINDER: cylinder,
             K.CONE: cylinder, K.TORUS: unit_torus().triangles, K.TRIANGLE: 1, K.GRID: 12 * 12}  # fmt: skip
+
+
+def _knot_triangles(scene: SceneIR) -> int:
+    """The default tessellation's triangle count for a scene's knots: one tube per span between beads, plus a
+    cap sphere at each end of an open knot (a knot's bead count is per instance, so it is not a fixed number)."""
+    rows = np.nonzero(scene.kind == K.KNOT)[0]
+    if not len(rows):
+        return 0
+    segments = TessOptions().segments
+    span, cap = unit_cylinder(segments).triangles, unit_sphere(max(8, segments // 2), segments).triangles
+    total = 0
+    for i in rows:
+        comp = int(scene.aux[i])
+        if comp < 0:
+            continue
+        payload = scene.aux_k[comp]
+        n = int(payload[0])
+        closed = bool(int(payload[3 * n + 1])) if n else False
+        total += (n if closed else max(n - 1, 0)) * span + (0 if closed else 2 * cap)
+    return total
 
 
 def _vec(v: np.ndarray) -> str:
@@ -87,7 +108,7 @@ def _instance_rows(scene: SceneIR, drawn: np.ndarray) -> list[Row]:
 
 def _scene_bytes(scene: SceneIR) -> int:
     return sum(int(getattr(scene, n).nbytes) for n in ("kind", "xform", "rgba", "tag", "source", "generation", "aux",
-                                                        "aux_data"))  # fmt: skip
+                                                        "aux_data", "aux_k"))  # fmt: skip
 
 
 def geometry_section(scene: SceneIR) -> Section:
@@ -95,11 +116,13 @@ def geometry_section(scene: SceneIR) -> Section:
     counts = scene.kind_counts()
     total = max(1, len(scene))
     per = {kind.name.lower(): n for kind, n in _triangles_per_instance().items()}
+    knots = _knot_triangles(scene)
     kinds = tuple(
-        (kind, f"{count:,}", f"{100 * count / total:.1f} %", f"{count * per[kind]:,}" if kind in per else "—")
+        (kind, f"{count:,}", f"{100 * count / total:.1f} %",
+         f"{knots:,}" if kind == "knot" else (f"{count * per[kind]:,}" if kind in per else "—"))
         for kind, count in counts.items()
-    )
-    estimate = sum(c * per.get(k, 0) for k, c in counts.items())
+    )  # fmt: skip
+    estimate = sum(c * per.get(k, 0) for k, c in counts.items()) + knots
     rows = [
         row("Objects", len(scene), f"{len(scene):,}"),
         row("Primitive kinds", len(counts), f"{len(counts)}"),

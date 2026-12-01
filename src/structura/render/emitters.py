@@ -2,11 +2,12 @@
 record, chosen for next-event estimation in proportion to its power (luminance × area).
 
 Records 'emit_f' (EMIT_F floats; layout below, shared with render/kernels/emitters.py):
-  [0] kind (0 sphere, 1 box, 2 triangle)   [1] primitive   [2:5] emitted radiance (linear)
+  [0] kind (0 sphere, 1 box, 2 triangle, 3 knot)   [1] primitive   [2:5] emitted radiance (linear)
   [5] total area   [6] probability of choosing this record
   sphere: [8:11] centre, [11] radius
   box:    [8:11] corner, [11:14] [14:17] [17:20] edge vectors a, b, c (the transformed unit cube)
   triangle: [8:11] p0, [11:14] e1, [14:17] e2
+  knot:   [8] payload row, [9] tube radius (the beads are read from 'knot_f'; the area is 2πr × arc length)
 'prim_emit' maps every primitive to its record (NO_EMITTER when it does not emit); 'emit_cdf' is the
 selection CDF (E + 1 entries)."""
 
@@ -18,6 +19,7 @@ import numpy as np
 
 from .kernels import layout as lay
 from .kernels.scene import RK_BOX, RK_SPHERE, RK_TRIANGLE
+from .kernels.solids import RK_KNOT
 from .pack import PackedScene
 
 EMIT_F, NO_EMITTER = lay.EMIT_F, lay.NO_EMITTER
@@ -29,7 +31,7 @@ E_KIND, E_PRIM, E_RADIANCE, E_AREA, E_SELECT, E_GEO = (
     lay.E_SELECT,
     lay.E_GEO,
 )
-KINDS = {RK_SPHERE: 0, RK_BOX: 1, RK_TRIANGLE: 2}
+KINDS = {RK_SPHERE: 0, RK_BOX: 1, RK_TRIANGLE: 2, RK_KNOT: 3}
 
 
 @dataclass(frozen=True)
@@ -59,12 +61,33 @@ def _box_geometry(xform: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate([xform[:, :, 3], a, b, c], axis=1), area
 
 
+def _knot_geometry(packed: PackedScene, prims: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """A knot emitter's payload row and radius, and its area 2πr·L (L: the bead polyline's length; the round caps
+    at an open knot's ends are left out of the area, so sampling is uniform over the tube's body)."""
+    rows = packed.prim_f[prims, 16]
+    geometry = np.zeros((len(prims), 2), np.float32)
+    area = np.zeros(len(prims), np.float32)
+    for k, row in enumerate(rows):
+        payload = packed.knot_f[int(row)]
+        n = int(payload[0])
+        if n < 2:
+            continue
+        beads = payload[1 : 1 + 3 * n].reshape(n, 3)
+        spans = np.diff(np.vstack([beads, beads[:1]]) if payload[3 * n + 1] > 0.5 else beads, axis=0)
+        length, radius = float(np.linalg.norm(spans, axis=1).sum()), float(payload[3 * n + 2])
+        geometry[k] = (float(row), radius)
+        area[k] = 2 * np.pi * radius * length
+    return geometry, area
+
+
 def _geometry(packed: PackedScene, kind: int, prims: np.ndarray, xform: np.ndarray) -> tuple[np.ndarray, ...]:
     if kind == RK_SPHERE:
         radius = packed.prim_f[prims, 19]
         return np.concatenate([packed.prim_f[prims, 16:19], radius[:, None]], axis=1), 4 * np.pi * radius**2
     if kind == RK_BOX:
         return _box_geometry(xform[packed.prim_u[prims, 2]])
+    if kind == RK_KNOT:
+        return _knot_geometry(packed, prims)
     corners = packed.tri_f[packed.prim_u[prims, 3]].reshape(-1, 3, 3)
     e1, e2 = corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]
     return np.concatenate([corners[:, 0], e1, e2], axis=1), 0.5 * np.linalg.norm(np.cross(e1, e2), axis=1)

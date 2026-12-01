@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..core.geometry.triangles import scene_triangles
-from ..core.geometry.v2_shapes import V2_KINDS, v2_kind_mesh
+from ..core.geometry.v2_shapes import V2_KINDS, knot_tube, v2_kind_mesh
 from ..core.scene.ir import PrimitiveKind as K
 from ..core.scene.ir import SceneIR
 
@@ -105,13 +105,17 @@ def _triangles(scene: SceneIR) -> TriangleSoup:
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-20)
     vertices = np.concatenate([p, np.repeat(n[:, None], 3, axis=1)], axis=2).reshape(-1, 6).astype(np.float32)
     owner3 = np.repeat(owners, 3)
-    for kind in V2_KINDS:
+    for kind in (*V2_KINDS, K.KNOT):
         rows = np.nonzero(scene.kind == kind)[0]
-        if rows.size:
+        if not rows.size:
+            continue
+        if kind == K.KNOT:
+            mesh = knot_tube(scene, rows, PREVIEW_SEGMENTS)
+        else:
             mesh = v2_kind_mesh(scene, kind, rows, PREVIEW_SEGMENTS)
-            corner = mesh.indices.ravel()
-            vertices = np.concatenate([vertices, np.hstack([mesh.positions[corner], mesh.normals[corner]])])
-            owner3 = np.concatenate([owner3, np.repeat(mesh.owners, 3)])
+        corner = mesh.indices.ravel()
+        vertices = np.concatenate([vertices, np.hstack([mesh.positions[corner], mesh.normals[corner]])])
+        owner3 = np.concatenate([owner3, np.repeat(mesh.owners, 3)])
     return TriangleSoup(vertices.astype(np.float32), _colors(scene, owner3), (owner3 + 1).astype(np.uint32))
 
 

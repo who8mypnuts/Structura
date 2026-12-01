@@ -17,7 +17,7 @@ from ..scene.ir import SceneIR
 from .triangles import scene_triangles
 from .trimesh import TriMesh, beams, instanced, normalise
 from .unit_shapes import unit_box, unit_sphere
-from .v2_shapes import V2_KINDS, v2_kind_mesh
+from .v2_shapes import V2_KINDS, knot_tube, v2_kind_mesh
 
 LOD = {"low": (8, 12), "medium": (12, 24), "high": (16, 32), "ultra": (32, 64)}  # sphere rings, segments
 CHUNK = 65_536  # instances per chunk
@@ -56,6 +56,8 @@ def _kind_mesh(scene: SceneIR, kind: K, rows: np.ndarray, opt: TessOptions) -> T
         a = t + 0.5 * (linear[:, :, 1] + linear[:, :, 2])
         lin, off = beams(a, a + linear[:, :, 0], np.full(len(rows), opt.line_radius, np.float32))
         return instanced(unit_box(), lin, off, rgba, rows)
+    if kind == K.KNOT:
+        return knot_tube(scene, rows, opt.segments)
     if kind in V2_KINDS:
         return v2_kind_mesh(scene, kind, rows, opt.segments)
     return _grid(linear, t, rgba, rows, opt)
@@ -84,7 +86,7 @@ def _triangle_mesh(scene: SceneIR) -> TriMesh:
 def iter_tessellate(scene: SceneIR, opt: TessOptions | None = None, chunk: int = CHUNK) -> Iterator[TriMesh]:
     """Triangle meshes in chunks of ≤ ``chunk`` instances, kind by kind (emission order within a kind)."""
     o = opt or TessOptions()
-    for kind in (K.BOX, K.SPHERE, K.DOT, K.LINE, K.GRID, *V2_KINDS):
+    for kind in (K.BOX, K.SPHERE, K.DOT, K.LINE, K.GRID, K.KNOT, *V2_KINDS):
         rows = np.nonzero(scene.kind == kind)[0]
         for start in range(0, len(rows), chunk):
             yield _kind_mesh(scene, kind, rows[start : start + chunk], o)

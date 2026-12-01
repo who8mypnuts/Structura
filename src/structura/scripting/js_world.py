@@ -10,7 +10,7 @@ import numpy as np
 from PySide6.QtCore import QObject, Slot
 from PySide6.QtQml import QJSEngine, QJSValue
 
-from ..core.scene.ir import PrimitiveKind, SceneIR
+from ..core.scene.ir import KNOT_AUX_STRIDE, PrimitiveKind, SceneIR
 
 VECTOR3 = "function Vector3(x, y, z) { this.x = x || 0; this.y = y || 0; this.z = z || 0; }"
 CANCELLED = "structura: cancelled"
@@ -36,7 +36,7 @@ def spheres_scene(spheres: list[Sphere], base: SceneIR | None) -> SceneIR:
         rgba[i] = (*rgb, alpha)
     rows = SceneIR(np.full(n, PrimitiveKind.SPHERE, np.uint8), xform, rgba, np.zeros(n, np.int32),
                    np.full(n, -1, np.int32), np.zeros(n, np.int32), np.full(n, -1, np.int32),
-                   np.zeros((0, 13), np.float32), ("",))  # fmt: skip
+                   np.zeros((0, 13), np.float32), np.zeros((0, KNOT_AUX_STRIDE), np.float32), ("",))  # fmt: skip
     if not isinstance(base, SceneIR) or not len(base):
         return rows
 
@@ -46,7 +46,8 @@ def spheres_scene(spheres: list[Sphere], base: SceneIR | None) -> SceneIR:
     untagged = base.tags.index("") if "" in base.tags else 0
     tag = np.concatenate([base.tag, np.full(n, untagged, np.int32)])
     return SceneIR(joined("kind"), joined("xform"), joined("rgba"), tag, joined("source"), joined("generation"),
-                   joined("aux"), base.aux_data.copy(), base.tags, base.events, base.declarations)  # fmt: skip
+                   joined("aux"), base.aux_data.copy(), base.aux_k.copy(), base.tags, base.events,
+                   base.declarations)  # fmt: skip
 
 
 class DebugApi(QObject):

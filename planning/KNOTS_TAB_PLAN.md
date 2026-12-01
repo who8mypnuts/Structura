@@ -349,10 +349,11 @@ the repo’s own “build the primitive before the panel” instinct and keeps e
 
 ## 13. Next step
 
-Phase 0 is implemented (2026-11-23): the curated knot library (`src/structura/core/scene/knot_library.toml`
-plus the `knots()` loader and the `Knot`/`KnotComponent` data), the first curated knots (trefoil, unknot) and
-the unit tests — all green. The next concrete action is Phase 1 (the scene kind); the KnotPlot ASCII conversion
-remains an open item (§9).
+Phases 0 and 1 are implemented (2026-11-23 / 2026-12-01). Phase 1 makes `PrimitiveKind.KNOT` a first-class scene
+kind: it builds, tessellates, previews, renders (preview, precision GPU and CPU paths), emits light, reports,
+picks and exports — see the change log for the file-by-file inventory. The next concrete action is Phase 2 (knot as
+EisenScript text, so a knot can actually be *authored* and saved); the KnotPlot ASCII conversion remains an open
+item (§9).
 
 ---
 
@@ -367,3 +368,61 @@ remains an open item (§9).
 - **2026-11-23** — Phase 0 implemented: curated knot library (`knot_library.toml` + `knots()` loader + the
   `Knot`/`KnotComponent` data), first curated knots (trefoil, unknot), unit tests — ruff/format/check_sizes/
   pytest green; no geometry or UI code added yet (that is Phase 1).
+- **2026-12-01** — **Phase 1 implemented** — `PrimitiveKind.KNOT` (13) is a scene kind end to end; no UI and no
+  script syntax yet (Phases 2–3):
+  - **IR / data** (`core/scene/ir.py`): a dedicated aux table `aux_k` with `KNOT_AUX_STRIDE = 3075` — one float32
+    row `[bead count, 3×beads (≤1024), closed, tube radius]` per knot; `SceneIR.aux_k`, a kind-aware `subset()`
+    (the classic aux table and the knot table are compacted separately, since a knot row indexes `aux_k` while
+    every other row indexes `aux_data`), `params()` ignores a knot's aux, `ir_io` round trip, and the positional
+    `SceneIR` constructor sites updated (`core/build/{api,layout}.py`, `scripting/js_world.py`).
+  - **Builder** (`core/build/krules.py`, `layout.py`, `kstep.py`, `driver.py`): `PRIM_KNOT` (14) emits a knot row
+    plus its payload row; the knot table has its own counter (`ST_NKNOTS`) and only 8 rows up front (grown by
+    doubling) — sizing it with the classic aux table would cost ~12 KB per triangle/mesh row.
+  - **Tessellation** (`core/geometry/v2_shapes.py::knot_tube`, `tessellate.py`): one round tube per span between
+    beads (a `unit_cylinder` placed by `_round_beam`), sphere caps on the two ends of an open knot; rows are placed
+    by the instance matrix. Routed through `iter_tessellate`, so every mesh exporter and the preview see it.
+  - **Preview**: `preview/instances.py` bakes `K.KNOT` into the existing triangle soup — no new GL batch/shader
+    (the plan's `u_width` batch was unnecessary: the tube is baked like the v2 solids). `preview/pick.py` needed
+    no change: it slab-tests every instance's own [0,1]³ frame, so a knot is picked like every other kind.
+  - **Precision render**: `RK_KNOT = 8`; `render/kernels/solids.py::{knot_proj,knot_seg,hit_knot}` cast a ray
+    against the bead polyline (64 sphere-tracing steps, `KNOT_EPS = 1e-5`, box-span entry); the payload row index
+    travels in the shape slot `prim_f[base + 16]` and the beads in the new `knot_f` buffer
+    (`render/pack.py::{PackedScene.knot_f,_knots}`, `render/kernels/{buffers,scene}.py`, `render/api.py`
+    launch args, `render/ground.py`). Kernels must cast that slot numerically (`u32(prim_f[...])`), never
+    `bitcast_u32` on a float payload value.
+  - **Emitters** (`render/emitters.py`, `render/kernels/emitters.py`): a knot with an emissive material becomes a
+    tube light (`E_KIND = 3`, area `2πr·L`), sampled uniformly in arc length × angle; `emitter_pdf` already gives
+    the matching solid-angle density through its area branch, so NEE/MIS stays consistent (the open knot's caps are
+    left out of the area — a documented, small bias).
+  - **Reports** (`render/report/scene_sections.py`): `aux_k` is counted in the scene's byte size and the per-kind
+    "triangles if baked" column estimates a knot's tube from its bead count and closure. Inspector, pick
+    description, HUD/stats and provenance needed no change (they use the kind's name).
+  - **Exports**: the knot tube is baked by `3mf, blender, gltf, meshlab, mitsuba, obj, ply, povray, stl, sunflow,
+    vrml, x3d` (1536 triangles / 2336 vertices at the default `medium` LOD). Two gaps fixed: `usd.py` added
+    `K.KNOT` to its baked-row set (a knot was silently dropped), and the 1.5 template engine now ignores a `knot`
+    block instead of raising (no 1.5 placeholder set exists). `obj-legacy` still writes nothing for a knot — 1.5
+    never had the kind, like the v2 solids it also skips.
+  - **Tests**: `tests/render/test_v2_solids.py` (knot packs into the knot primitive, tessellates, the analytic
+    ray cast matches the tessellated silhouette for a closed and an open knot within `0.01` mean coverage, and a
+    knot subset keeps/re-indexes its own payload row), `tests/render/test_emitters.py` (a knot packs as a tube
+    light with area `2πr·L`; an emissive knot lights a floor, a dark one does not),
+    `tests/preview/test_pick.py` (a knot is picked as its own [0,1]³ frame, like every other kind) and
+    `tests/unit/core/test_v2_primitives.py` (the builder allocates one knot payload row and no classic aux row).
+    The "every primitive kind is packed" parity list is intentionally unchanged: knots are not script-authorable
+    until Phase 2.
+  - **Known/approximations**: an open knot's hemispherical end caps are not emissive (emitter area) and the baked
+    tube's spans are closed cylinders whose caps are buried at the joints (the same convention as `K.TUBE`), so
+    the baked surface is roughly twice the analytic tube's area when the bead spacing is comparable to the radius
+    (silhouette and picking are unaffected).
+  - **Gates**: `ruff check`, `ruff format --check` (only `tests/unit/core/test_creatures.py`, untouched and
+    pre-existing, differs), `tools/check_sizes.py` and `lint-imports` (2 contracts) green; `mypy --strict` reports
+    no error in the knot work (12 pre-existing errors remain in `ui/reporting.py`, `ui/report_actions.py` and
+    `ui/viewport/cpu_viewport.py`, which import names `structura.render.report` does not export). Tests: 1746
+    passed, 7 skipped across `tests/render tests/unit tests/parity tests/export tests/preview tests/golden
+    tests/services` (`mypy`, `import-linter` and `hypothesis` were installed into the local venv for these gates,
+    so `tests/unit/render/test_bvh.py` now runs: 3 passed); the Structure Synth 1.5 golden corpus is unchanged
+    (943 — a first version of the template guard swallowed `template` primitives and was fixed). `tests/ui` cannot
+    be collected on this branch (pre-existing: `ui/save_paths.py` has no `documents_folder`,
+    `ui/report_actions.py` no `build_report`) — unrelated to knots. All four SKL targets still emit for both
+    modules (`aov` 44933/33177/29857/27652 chars for CUDA/OpenCL/WGSL/GLSL, `render`
+    130671/117263/84973/77835).

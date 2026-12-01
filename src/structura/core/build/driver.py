@@ -113,9 +113,11 @@ class BuildSession:
             outbuf,
             int(ctl[layout.ST_NOUT]),
             int(ctl[layout.ST_NAUX]),
+            int(ctl[layout.ST_NKNOTS]),
             int(ctl[layout.ST_NEV]),
             outbuf.kind.shape[0] * 2,
             outbuf.aux_f.shape[0] * 2,
+            max(outbuf.aux_k.shape[0] * 2, int(ctl[layout.ST_NKNOTS]) + 1),
             max(outbuf.events.shape[0] * 2, int(ctl[layout.ST_NEV] + self.limits[:, 1].max() + 1)),
         )
 

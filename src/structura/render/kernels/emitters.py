@@ -6,11 +6,30 @@ a BSDF ray happened to hit.
 
 from __future__ import annotations
 
-from structura.kernels.skl import PI, Buf, abs, cross, dot, f32, func, length, max, normalize, sqrt, struct, u32, vec3
+from structura.kernels.skl import (
+    PI,
+    Buf,
+    abs,
+    cos,
+    cross,
+    dot,
+    f32,
+    func,
+    length,
+    max,
+    min,
+    normalize,
+    sin,
+    sqrt,
+    struct,
+    u32,
+    vec3,
+)
 
 from .buffers import SceneBufs
 from .layout import E_AREA, E_GEO, E_KIND, E_RADIANCE, E_SELECT, EMIT_F, N_EMITTERS, NO_EMITTER
 from .sampling import cone_direction
+from .solids import KNOT_BEADS, KNOT_STRIDE
 
 
 @struct
@@ -131,6 +150,50 @@ def triangle_emit(sc: SceneBufs, b: u32, p: vec3, u1: f32, u2: f32) -> EmitSampl
 
 
 @func
+def knot_bead(knot_f: Buf[f32], off: u32, i: u32, count: u32) -> vec3:
+    """The i-th bead of a knot payload row (wrapping to the first, so a closed knot's spans close the loop)."""
+    j = i if i < count else u32(0)
+    return vec3(knot_f[off + 1 + 3 * j], knot_f[off + 2 + 3 * j], knot_f[off + 3 + 3 * j])
+
+
+@func
+def knot_emit(sc: SceneBufs, b: u32, p: vec3, u1: f32, u2: f32) -> EmitSample:
+    """A point on a knot's tube: uniform in arc length × angle, so uniform by area like the planar emitters (the
+    beads' round caps and the overlap at a bend are left out, a slight bias next to a sharp bend)."""
+    radius = sc.emit_f[b + E_GEO + 1]
+    off = u32(sc.emit_f[b + E_GEO]) * KNOT_STRIDE  # the payload row, stored as a float in the record
+    count = min(u32(sc.knot_f[off]), u32(KNOT_BEADS))
+    closed = sc.knot_f[off + 3 * count + 1] > 0.5
+    spans = count if closed else (count - 1 if count > 1 else u32(0))
+    if spans == 0 or radius <= 0.0:
+        return no_sample()
+    total = 0.0
+    for i in range(spans):
+        total = total + length(knot_bead(sc.knot_f, off, i + 1, count) - knot_bead(sc.knot_f, off, i, count))
+    if total <= 0.0:
+        return no_sample()
+    want = u1 * total
+    pick = spans - 1
+    frac = 0.0
+    walk = 0.0
+    for i in range(spans):  # the first span whose end is past the target holds it
+        seg = length(knot_bead(sc.knot_f, off, i + 1, count) - knot_bead(sc.knot_f, off, i, count))
+        if want < walk + seg:
+            pick = i
+            frac = (want - walk) / max(seg, 1.0e-20)
+        walk = walk + seg
+    a = knot_bead(sc.knot_f, off, pick, count)
+    ab = knot_bead(sc.knot_f, off, pick + 1, count) - a
+    axis = normalize(ab)
+    helper = vec3(1.0, 0.0, 0.0) if abs(axis.x) < 0.9 else vec3(0.0, 1.0, 0.0)
+    u = normalize(cross(axis, helper))
+    w = cross(axis, u)
+    ang = u2 * 2.0 * PI
+    n = u * cos(ang) + w * sin(ang)  # the tube's outward normal at the sampled point
+    return area_sample(sc, b, p, a + ab * frac + n * radius, n, True)
+
+
+@func
 def sample_emitter(sc: SceneBufs, p: vec3, u_select: f32, u1: f32, u2: f32) -> EmitSample:
     count = u32(sc.cfg[N_EMITTERS])
     index = emit_search(sc.emit_f, count * u32(EMIT_F), count, u_select)
@@ -141,6 +204,8 @@ def sample_emitter(sc: SceneBufs, p: vec3, u_select: f32, u1: f32, u2: f32) -> E
         es = sphere_emit(sc, b, p, u1, u2)
     elif kind == 1.0:
         es = box_emit(sc, b, p, u1, u2)
+    elif kind == 3.0:
+        es = knot_emit(sc, b, p, u1, u2)
     else:
         es = triangle_emit(sc, b, p, u1, u2)
     return EmitSample(es.d, es.dist, es.radiance, es.pdf * sc.emit_f[b + E_SELECT])
