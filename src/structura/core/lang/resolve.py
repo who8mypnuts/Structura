@@ -17,8 +17,10 @@ from .ast import Action, CallAction, Program, RuleDef
 from .catalog import primitives, v2_primitives
 
 TOP_LEVEL = "TopLevelRule"
+KNOT = "knot"  # the v2 primitive whose bracket argument names a 'knot NAME { … }' block
 _TRIANGLE = re.compile(r"triangle\[(.*)\]")
 _BRACKET = re.compile(r"(\w+)\[(.*)\]")
+_KNOT_NAME = re.compile(r"[\w-]+")
 
 
 class RuleKind(IntEnum):
@@ -44,6 +46,7 @@ class ResolvedRule:
     tag: str = ""
     triangle: tuple[tuple[float, float, float], ...] = ()
     param: float = 0.0  # bracket argument of cone[r] / torus[r] / tube[r]
+    knot: str = ""  # the 'knot NAME { … }' block a knot[NAME] call draws (lower case)
 
 
 @dataclass
@@ -88,7 +91,8 @@ def _add_rule(rs: RuleSet, rule: RuleDef) -> None:
 def _primitive_rules(v2: bool) -> list[ResolvedRule]:
     rules = {p.name: ResolvedRule(RuleKind.PRIMITIVE, p.name, primitive=p.id) for p in primitives()}
     for p in v2_primitives() if v2 else ():
-        rules[p.name] = ResolvedRule(RuleKind.PRIMITIVE, p.name, primitive=p.id, param=p.param or 0.0)
+        if p.bare:  # 'knot' alone is no primitive: it needs the name of a knot block ('knot[NAME]')
+            rules[p.name] = ResolvedRule(RuleKind.PRIMITIVE, p.name, primitive=p.id, param=p.param or 0.0)
     return list(rules.values())
 
 
@@ -126,6 +130,10 @@ def _resolve_missing(rs: RuleSet, name: str) -> ResolvedRule:
     bracketed = _bracket_primitive(rs, name)
     if bracketed is not None:
         return bracketed
+    if rs.v2:
+        bare = next((p.name for p in v2_primitives() if p.name == name.lower() and not p.bare), None)
+        if bare is not None:  # 'knot' alone draws nothing: it needs the name of a knot block
+            raise BuildError(f"'{name}' needs an argument: {bare}[NAME]", code="E014")
     raise UnresolvedRuleError(f"Unable to resolve rule: {name}", name)
 
 
@@ -147,10 +155,18 @@ def _tagged(rs: RuleSet, name: str, base: str, tag: str) -> ResolvedRule:
 
 
 def _bracket_primitive(rs: RuleSet, name: str) -> ResolvedRule | None:
-    """'cone[0.5]' → the cone primitive with parameter 0.5 (v2 primitives that take an argument)."""
+    """'cone[0.5]' → the cone primitive with parameter 0.5 (v2 primitives that take an argument); 'knot[NAME]' →
+    the knot primitive drawing the block NAME (the compiler resolves the block)."""
     match = _BRACKET.fullmatch(name)
     spec = next((p for p in v2_primitives() if match and p.name == match.group(1)), None) if rs.v2 else None
-    if match is None or spec is None or spec.param is None:
+    if match is None or spec is None:
+        return None
+    if spec.name == KNOT:
+        argument = match.group(2).strip()
+        if not _KNOT_NAME.fullmatch(argument):
+            raise BuildError(f"'{name}': the argument of knot[…] must be the name of a knot block", code="E014")
+        return ResolvedRule(RuleKind.PRIMITIVE, name, primitive=spec.id, knot=argument.lower())
+    if spec.param is None:
         return None
     try:
         value = float(match.group(2))

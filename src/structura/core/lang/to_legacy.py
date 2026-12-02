@@ -3,7 +3,7 @@
 v1 scripts only lose Structura's two spellings inside transformation lists ('size' → 's', 'v' → 'brightness').
 v2 scripts are flattened: '#param' becomes a 1.5 '#define' slider, '( expressions )' are evaluated at the
 parameters' defaults, the v2 blocks and the 'mat' operator are dropped, and calls of the v2 primitives (cone,
-torus, ellipsoid, tube) are removed. The caller writes the camera back as 'set' lines (camera_script). Each
+torus, ellipsoid, tube, knot) are removed. The caller writes the camera back as 'set' lines (camera_script). Each
 loss is listed in the notes.
 """
 
@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .catalog import primitives, v2_primitives
 from .highlight import lex_line
 from .legacy.preprocessor import LegacyPreprocessor
 from .source import detect_dialect
@@ -19,7 +20,8 @@ from .v2.expressions import substitute_expressions
 from .v2.front import front, timeline_names
 
 ALIASES = {"size": "s", "v": "brightness"}
-V2_PRIMITIVES = ("cone", "torus", "ellipsoid", "tube")
+_V1_NAMES = {p.name for p in primitives()}
+V2_PRIMITIVES = tuple(p.name for p in v2_primitives() if p.name not in _V1_NAMES)
 LOOPS = r"(?:(?:[\w.]+\s*\*\s*)?\{[^{}]*\}\s*)*"
 V2_CALL = re.compile(LOOPS + r"\b(" + "|".join(V2_PRIMITIVES) + r")(?:::\w+)?(?:\[[^\]]*\])?(?![\w\[])")
 MAT_OP = re.compile(r"\bmat\s+[A-Za-z_]\w*")
@@ -67,8 +69,8 @@ def _flattened(text: str, seed: int) -> tuple[str, list[str]]:
     if body != fr.text:
         notes.append("expressions were evaluated at the parameters' default values")
     decl = fr.declarations
-    if decl is not None and (decl.materials or decl.lights or decl.environment or decl.render):
-        notes.append("material, light, environment and render blocks were dropped (1.5 has none)")
+    if decl is not None and (decl.materials or decl.lights or decl.environment or decl.render or decl.knots):
+        notes.append("material, light, knot, environment and render blocks were dropped (1.5 has none)")
     body, mats = MAT_OP.subn("", body)
     if mats:
         notes.append(f"{mats} 'mat' operator(s) were removed")

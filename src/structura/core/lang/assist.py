@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from ..color.names import NAMED_COLORS
 from .analysis import Analysis
 from .catalog import (
+    BlockSpec,
     PrimitiveSpec,
     all_primitives,
     modifiers,
@@ -126,9 +127,19 @@ def _functions() -> list[CompletionItem]:
     return [*items, *(CompletionItem(n, "constant", "constant", d) for n, d in CONSTANTS.items())]
 
 
+BLOCK_INSERTS = {"knot": "knot name {\n  component\n  bead 0 0 0\n  bead 1 0 0\n}"}  # the rest start empty
+
+
+def _block_insert(spec: BlockSpec) -> str:
+    """The text a block completion inserts: a knot starts with a component and two beads, others empty."""
+    if spec.name in BLOCK_INSERTS:
+        return BLOCK_INSERTS[spec.name]
+    named = "name " if spec.name in ("material", "light") else ""
+    return f"{spec.name} {named}{{\n  \n}}"
+
+
 def _v2_statements(analysis: Analysis | None) -> list[CompletionItem]:
-    blocks = [CompletionItem(b.name, "keyword", f"{b.name} {{ … }}", b.doc,
-                             f"{b.name} {'name ' if b.name in ('material', 'light') else ''}{{\n  \n}}")
+    blocks = [CompletionItem(b.name, "keyword", f"{b.name} {{ … }}", b.doc, _block_insert(b))
               for b in v2_blocks().values()]  # fmt: skip
     return blocks + _statements(analysis)
 

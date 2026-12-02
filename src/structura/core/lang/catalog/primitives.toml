@@ -51,3 +51,8 @@ name = "tube"
 id = 13
 param = 0.1
 doc = "tube[r]: a line with a real thickness (diameter) r in object-space units, with rounded ends (default 0.1)."
+[[v2_primitive]]
+name = "knot"
+id = 14
+bare = false
+doc = "knot[NAME]: the bead-tube knot a 'knot NAME { … }' block declares (a closed or open polyline of beads with a tube radius); a link's components are drawn as separate objects in the state's colour."

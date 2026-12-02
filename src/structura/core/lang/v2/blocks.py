@@ -1,7 +1,8 @@
-"""Extract top-level v2 blocks (material, light, environment, camera, render) from the script text.
+"""Extract top-level v2 blocks (material, light, knot, environment, camera, render) from the script text.
 
 Blocks are replaced by spaces (newlines kept) so the remaining text is plain v1 with unchanged positions.
-A block body is 'key value…' entries; values are numbers, [vectors], colours, names or quoted strings.
+A block body is 'key value…' entries; values are numbers, [vectors], colours, names or quoted strings. A knot
+block's body is line-oriented instead (a component and its bead lines: ``v2.knot_block``).
 """
 
 from __future__ import annotations
@@ -12,13 +13,15 @@ from typing import Any
 
 from ...color import rgb_of
 from ...scene.declarations import LightSpec, SceneDeclarations
+from ...scene.knot import Knot
 from ...scene.material import STATE, Material, material_from_dict, presets
 from ..catalog import v2_blocks
 from ..diagnostics import Diagnostic, ParseError, Severity
 from ..source import Span
 from .block_check import check_block, known_entries
+from .knot_block import parse_knot
 
-HEADER = re.compile(r"(?m)^[ \t]*(material|light|environment|camera|render)\b[ \t]*([A-Za-z_][\w-]*)?[ \t]*\{")
+HEADER = re.compile(r"(?m)^[ \t]*(material|light|knot|environment|camera|render)\b[ \t]*([A-Za-z_][\w-]*)?[ \t]*\{")
 VALUE = re.compile(r'"[^"]*"|\[[^\]]*\]|#[0-9A-Fa-f]+|[^\s]+')
 MATERIAL_KEYS = frozenset(k.name for k in v2_blocks()["material"].keys)  # catalog/v2_blocks.toml
 
@@ -119,6 +122,7 @@ def extract_blocks(text: str) -> Extracted:
     """
     materials: dict[str, Material] = {}
     lights: list[LightSpec] = []
+    knots: dict[str, Knot] = {}
     singles: dict[str, dict[str, Any]] = {"environment": {}, "camera": {}, "render": {}}
     diagnostics: list[Diagnostic] = []
     out = text
@@ -126,6 +130,16 @@ def extract_blocks(text: str) -> Extracted:
         end = _closing(text, m.end() - 1)
         kind, name = m.group(1), (m.group(2) or "")
         body = text[m.end() : end]
+        if kind == "knot":
+            knot, knot_diagnostics = parse_knot(name or "knot", body, m.end())
+            diagnostics += knot_diagnostics
+            if name and knot is not None:
+                knots[knot.name] = knot
+            elif not name:
+                diagnostics.append(Diagnostic("E017", Severity.ERROR, "knot: expected a name, 'knot NAME { … }'",
+                                              Span(m.start(), end + 1)))  # fmt: skip
+            out = _blank(out, m.start(), end + 1)
+            continue
         raw = parse_body(body)
         diagnostics += check_block(kind, raw, body, m.end())
         entries = known_entries(kind, raw)
@@ -139,8 +153,14 @@ def extract_blocks(text: str) -> Extracted:
         except ValueError as exc:
             diagnostics.append(Diagnostic("E017", Severity.ERROR, f"{kind} {name}: {exc}", Span(m.start(), end + 1)))
         out = _blank(out, m.start(), end + 1)
-    declarations = SceneDeclarations(materials, tuple(lights), singles["environment"], singles["camera"],
-                                     singles["render"])  # fmt: skip
+    declarations = SceneDeclarations(
+        materials,
+        tuple(lights),
+        singles["environment"],
+        singles["camera"],
+        singles["render"],
+        knots,
+    )
     return Extracted(out, declarations, diagnostics)
 
 

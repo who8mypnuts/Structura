@@ -171,6 +171,11 @@ severity = "warning"
 title = "v2 block value out of range"
 doc = "The number is outside the range the key documents; the renderer clamps it or uses it as given."
 [[diagnostic]]
+code = "W118"
+severity = "warning"
+title = "Knot block is never drawn"
+doc = "No 'knot[NAME]' call names this knot block; declare it and draw it, or remove the block."
+[[diagnostic]]
 code = "W120"
 severity = "warning"
 title = "Unknown preprocessor command"

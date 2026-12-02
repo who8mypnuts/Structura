@@ -37,6 +37,7 @@ class PrimitiveSpec:
     id: int = -1  # the builder's primitive id
     v2: bool = False  # only in '#version 2' scripts
     param: float | None = None  # default of the bracket argument: 'cone[0.5]'
+    bare: bool = True  # False: the name alone is no primitive ('knot' needs a block name: 'knot[NAME]')
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,7 +116,14 @@ def all_primitives() -> tuple[PrimitiveSpec, ...]:
 
 def _v2_primitive(e: Entry) -> PrimitiveSpec:
     param = float(e["param"]) if "param" in e else None
-    return PrimitiveSpec(str(e["name"]), str(e.get("doc", "")), id=int(e["id"]), v2=True, param=param)
+    return PrimitiveSpec(
+        str(e["name"]),
+        str(e.get("doc", "")),
+        id=int(e["id"]),
+        v2=True,
+        param=param,
+        bare=bool(e.get("bare", True)),
+    )
 
 
 @cache
@@ -185,12 +193,14 @@ class BlockSpec:
     name: str
     doc: str
     keys: tuple[BlockKey, ...]
+    sig: str = ""  # how the header is written, when it is not 'NAME { key value … }' ('knot NAME { … }')
 
 
 @cache
 def v2_blocks() -> dict[str, BlockSpec]:
-    return {
-        str(b["name"]): BlockSpec(str(b["name"]), str(b["doc"]),
-                                  tuple(BlockKey(str(k["name"]), str(k["value"]), str(k["doc"])) for k in b["key"]))
-        for b in _load("v2_blocks.toml")["block"]
-    }  # fmt: skip
+    out: dict[str, BlockSpec] = {}
+    for b in _load("v2_blocks.toml")["block"]:
+        name = str(b["name"])
+        keys = tuple(BlockKey(str(k["name"]), str(k["value"]), str(k["doc"])) for k in b["key"])
+        out[name] = BlockSpec(name, str(b["doc"]), keys, str(b.get("sig", f"{name} {{ key value … }}")))
+    return out

@@ -69,6 +69,7 @@ Built-in shapes; 'box::tag' selects a material or render class.
 | `torus` | `torus[r]` | torus[r]: ring in the local xy plane around the cube centre; major radius 0.5 − r/2, minor radius r/2. |
 | `ellipsoid` | `ellipsoid` | The sphere inscribed in the unit cube, transformed like a box (non-uniform scale gives an ellipsoid). |
 | `tube` | `tube[r]` | tube[r]: a line with a real thickness (diameter) r in object-space units, with rounded ends (default 0.1). |
+| `knot` | `knot[NAME]` | knot[NAME]: the bead-tube knot a 'knot NAME { … }' block declares (a closed or open polyline of beads with a tube radius); a link's components are drawn as separate objects in the state's colour. |
 
 ## Settings
 
@@ -151,6 +152,11 @@ Top-level blocks of EisenScript v2 ('#version 2').
 | `light · cone` | `cone ‹degrees›` | spot: half-angle of the cone. |
 | `light · blend` | `blend ‹0..1›` | spot: fraction of the cone used for the soft edge. |
 | `light · color` | `color ‹colour›` | Light colour. |
+| `knot` | `knot NAME { … }` | A named knot: 'knot NAME { … }', drawn by 'knot[NAME]'. Its body is line-oriented: a 'component' line starts a component (a link has several; the first one is implicit), 'closed' and 'radius' set it, and every 'bead x y z' appends a bead. |
+| `knot · component` | `component ‹radius NUMBER \| closed BOOL›` | Starts a component: the closure and the tube radius of the beads that follow (defaults: closed true, radius 0.02). |
+| `knot · closed` | `closed ‹bool›` | Whether the component's beads close into a loop (default true: an open bead line gets round end caps). |
+| `knot · radius` | `radius ‹float›` | Tube radius in scene units (default 0.02). |
+| `knot · bead` | `bead ‹x y z›` | Appends a bead at (x, y, z) in the knot's own frame; a component holds up to 1024 beads. |
 | `environment` | `environment { key value … }` | What camera rays and indirect light see when they miss the structure. |
 | `environment · type` | `type ‹sunsky \| hdri \| color \| gradient›` | sunsky: the Preetham clear sky for the first sun light; hdri: an image (importance-sampled); color: uniform; gradient: top to bottom. |
 | `environment · file` | `file ‹"path.exr"›` | hdri: an equirectangular .exr or .hdr image (relative to the script). |
@@ -289,6 +295,7 @@ Problems reported while you type.
 | `W115` | `W115 · warning` | Unknown key in a v2 block. The block has no such key (a typo?); the line is ignored. The language reference lists every key. |
 | `W116` | `W116 · warning` | '#version 2' is not the first line. Only a '#version 2' on the first non-blank line selects EisenScript v2; anywhere else the script stays v1 (Structure Synth 1.5). |
 | `W117` | `W117 · warning` | v2 block value out of range. The number is outside the range the key documents; the renderer clamps it or uses it as given. |
+| `W118` | `W118 · warning` | Knot block is never drawn. No 'knot[NAME]' call names this knot block; declare it and draw it, or remove the block. |
 | `W120` | `W120 · warning` | Unknown preprocessor command. A line starting with '#' is not #define, #param, #version or #javascript. |
 | `W121` | `W121 · warning` | Malformed #define slider. A '#define NAME value (float:a-b)' slider could not be parsed. |
 | `I204` | `I204 · info` | JavaScript script. A '#javascript' script drives the Builder API. It is not built live; run it with Build ▸ Run JavaScript (F7). |

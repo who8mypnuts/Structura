@@ -441,8 +441,34 @@ When both are present, `camera`/`render` blocks override the legacy `set` equiva
 | `torus[r]` | In the local xy plane, centred at (.5,.5,.5); major radius 0.5−r/2, minor radius r/2 (default r = 0.2) |
 | `ellipsoid` | The sphere inscribed in the unit cube, transformed by M (non-uniform scale respected) |
 | `tube[r]` | `line` with a real thickness (diameter) r in object-space units, with rounded ends (default r = 0.1) |
+| `knot[NAME]` | The bead polyline a `knot NAME { … }` block declares: a closed or open tube of radius r through the beads (§9.7) |
 
 Bracket arguments follow the existing `triangle[...]` syntax, so the v1 tokenizer rules stay unchanged.
+
+### 9.7 Knots
+
+A knot is declared once, then drawn wherever it is called:
+
+```
+knot trefoil {
+  component closed true radius 0.06
+  bead 0.53 0 0
+  bead 0.517 0.103 0.017
+  …
+}
+
+{ s 3 } knot[trefoil]::gold
+```
+
+The block body is line-oriented so a long bead list stays readable and diffable. `component [closed true|false]
+[radius r]` starts a component — a link has several, and the first one is implicit — `closed` and `radius` set the
+current component, and each `bead x y z` appends a bead in the knot's own frame (at most 1024 per component).
+`knot[NAME]` is drawn like a primitive: transformations, loops and `::tag` apply, and a link's components become
+separate objects in the state's colour.
+
+A block that no call names is a warning (`W118`); a `knot[NAME]` call with no block is `E003`, a malformed block
+line `E017`, and `knot` without a name `E014`. The generated [language reference](reference/language.md) lists
+every key.
 
 ---
 
@@ -485,6 +511,7 @@ Codes are stable. Messages live in `catalog/diagnostics.toml`, and this table is
 | W115 | warning | Unknown key in a v2 block |
 | W116 | warning | '#version 2' is not the first line |
 | W117 | warning | v2 block value out of range |
+| W118 | warning | Knot block is never drawn |
 | W120 | warning | Unknown preprocessor command |
 | W121 | warning | Malformed #define slider |
 | I204 | info | JavaScript script |

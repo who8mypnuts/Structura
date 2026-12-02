@@ -2,20 +2,25 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 
-from ...errors import BuildError
+from ...errors import BuildError, UnresolvedRuleError
 from ...scene.declarations import SceneDeclarations
+from ...scene.knot import KNOT_AUX_STRIDE, Knot, payload
 from ..ast import CallAction, SetAction
-from ..resolve import ResolvedRule, RuleKind, RuleSet
+from ..catalog import v2_primitives
+from ..resolve import KNOT, ResolvedRule, RuleKind, RuleSet
 from ..source import Span
 from .pools import PoolKind
 from .setops import SceneEvent, SetOpTable, compile_set
 from .transforms import Transform, compose
+
+KNOT_ID = next(p.id for p in v2_primitives() if p.name == KNOT)  # the builder id of 'knot[NAME]'
 
 ARRAY_FIELDS = (
     "rule_kind",
@@ -28,6 +33,8 @@ ARRAY_FIELDS = (
     "rule_tag",
     "rule_tri",
     "rule_param",
+    "rule_knot",
+    "rule_knot_count",
     "rule_slot",
     "rule_listed",
     "alts",
@@ -50,6 +57,7 @@ ARRAY_FIELDS = (
     "pool_span",
     "pool_hsv",
     "tri_p",
+    "knot_rows",
 )
 KernelTables = NamedTuple("KernelTables", [(name, np.ndarray) for name in ARRAY_FIELDS])  # type: ignore[misc]
 
@@ -68,6 +76,8 @@ class RuleProgram:
     rule_tag: np.ndarray  # int32[R]
     rule_tri: np.ndarray  # int32[R]  row in tri_p
     rule_param: np.ndarray  # float32[R] bracket parameter of cone[r] / torus[r] / tube[r]
+    rule_knot: np.ndarray  # int32[R]  first row in knot_rows of a knot[NAME] (-1: not a knot)
+    rule_knot_count: np.ndarray  # int32[R]  components of a knot[NAME] (its emitted rows; 0 elsewhere)
     rule_slot: np.ndarray  # int32[R]  depth-map slot (-1 = none)
     rule_listed: np.ndarray  # uint8[R]  1 if the rule is in Structure Synth's rule list (setRulesMaxDepth)
     alts: np.ndarray  # int32[K]
@@ -90,6 +100,7 @@ class RuleProgram:
     pool_span: np.ndarray  # int32[P,3] (start, count, width)
     pool_hsv: np.ndarray  # int32[Q,3]
     tri_p: np.ndarray  # float32[T,3,3]
+    knot_rows: np.ndarray  # float32[K,KNOT_AUX_STRIDE] knot payload rows (bead count, beads, closed, radius)
     top: int
     n_slots: int
     depth_first: bool
@@ -145,18 +156,26 @@ def _depth_slots(rs: RuleSet) -> np.ndarray:
     return slots
 
 
-def _rule_columns(rs: RuleSet) -> dict[str, np.ndarray]:
+def _rule_columns(rs: RuleSet, knots: Mapping[str, Knot]) -> dict[str, np.ndarray]:
     alts: list[int] = []
     alt_ranges = np.zeros((len(rs.rules), 2), np.int32)
     alternatives = {a for rule in rs.rules for a in rule.alternatives}
     triangles = [r.triangle for r in rs.rules if r.kind is RuleKind.TRIANGLE]
     tri_index = iter(range(len(triangles)))
-    keys = ("kind", "weight", "md", "retire", "prim", "tag", "tri", "param", "listed")
+    keys = ("kind", "weight", "md", "retire", "prim", "tag", "tri", "param", "knot", "knot_count", "listed")
     cols: dict[str, list[float]] = {k: [] for k in keys}
+    payloads: list[np.ndarray] = []
     for i, rule in enumerate(rs.rules):
         alt_ranges[i] = (len(alts), len(rule.alternatives))
         alts.extend(rule.alternatives)
-        _append_rule(cols, rs, rule, i in alternatives, next(tri_index) if rule.kind is RuleKind.TRIANGLE else -1)
+        _append_rule(
+            cols,
+            rs,
+            rule,
+            i in alternatives,
+            next(tri_index) if rule.kind is RuleKind.TRIANGLE else -1,
+            (knots, payloads),
+        )
     return {
         "rule_kind": np.asarray(cols["kind"], np.int8),
         "rule_weight": np.asarray(cols["weight"], np.float64),
@@ -166,16 +185,53 @@ def _rule_columns(rs: RuleSet) -> dict[str, np.ndarray]:
         "rule_tag": np.asarray(cols["tag"], np.int32),
         "rule_tri": np.asarray(cols["tri"], np.int32),
         "rule_param": np.asarray(cols["param"], np.float32),
+        "rule_knot": np.asarray(cols["knot"], np.int32),
+        "rule_knot_count": np.asarray(cols["knot_count"], np.int32),
         "rule_listed": np.asarray(cols["listed"], np.uint8),
         "rule_alt": alt_ranges,
         "alts": np.asarray(alts, np.int32),
         "tri_p": np.asarray(triangles, np.float32).reshape(-1, 3, 3),
+        "knot_rows": np.asarray(payloads, np.float32).reshape(-1, KNOT_AUX_STRIDE),
     }
 
 
-def _append_rule(cols: dict[str, list[float]], rs: RuleSet, rule: ResolvedRule, is_alt: bool, tri: int) -> None:
+def _knot_payloads(rule: ResolvedRule, knots: Mapping[str, Knot]) -> list[np.ndarray]:
+    """The payload rows of a knot[NAME] rule, one per component (its scene rows).
+
+    Args:
+        rule: The resolved primitive rule.
+        knots: The script's 'knot NAME { … }' blocks, by lower-case name.
+
+    Returns:
+        One payload row per component (empty for a rule that is not a knot).
+
+    Raises:
+        BuildError: A knot[…] call names no knot block, or 'knot' is called without a name.
+    """
+    if rule.primitive != KNOT_ID:
+        return []
+    if not rule.knot:
+        raise BuildError(f"'{rule.name}': the knot primitive needs a knot block name, 'knot[NAME]'", code="E014")
+    knot = knots.get(rule.knot)
+    if knot is None:
+        hint = f"no 'knot {rule.knot} {{ … }}' block"
+        raise UnresolvedRuleError(f"Unable to resolve rule: {rule.name} ({hint})", rule.name)
+    return [payload(component) for component in knot.components]
+
+
+def _append_rule(
+    cols: dict[str, list[float]],
+    rs: RuleSet,
+    rule: ResolvedRule,
+    is_alt: bool,
+    tri: int,
+    knot_data: tuple[Mapping[str, Knot], list[np.ndarray]],
+) -> None:
+    knots, payloads = knot_data
     if rule.retirement is not None and rule.retirement not in rs.by_name:
         raise BuildError(f"Unable to resolve rule: {rule.retirement}")
+    rows = _knot_payloads(rule, knots)
+    start = len(payloads) if rows else -1
     cols["kind"].append(int(rule.kind))
     cols["weight"].append(rule.weight)
     cols["md"].append(rule.maxdepth)
@@ -184,6 +240,9 @@ def _append_rule(cols: dict[str, list[float]], rs: RuleSet, rule: ResolvedRule, 
     cols["tag"].append(rs.tags.index(rule.tag) if rule.tag in rs.tags else 0)
     cols["tri"].append(tri)
     cols["param"].append(rule.param)
+    cols["knot"].append(start)
+    cols["knot_count"].append(len(rows))
+    payloads.extend(rows)
     cols["listed"].append(0 if is_alt or "::" in rule.name or rule.kind is RuleKind.TRIANGLE else 1)
 
 
@@ -196,7 +255,24 @@ def _tag_index(rs: RuleSet, name: str | None) -> int:
     return rs.tags.index(name)
 
 
-def compile_rule_set(rs: RuleSet, script_dir: Path | None = None) -> RuleProgram:
+def compile_rule_set(
+    rs: RuleSet,
+    script_dir: Path | None = None,
+    knots: Mapping[str, Knot] | None = None,
+) -> RuleProgram:
+    """Flattens a resolved rule set into the program tables.
+
+    Args:
+        rs: The resolved rules.
+        script_dir: The script's folder (for a colour-pool file a 'set colorpool' names).
+        knots: The script's 'knot NAME { … }' blocks by lower-case name (a knot[…] call needs its block).
+
+    Returns:
+        The program: the kernel tables, the declarations' tags and the source spans.
+
+    Raises:
+        BuildError: A knot[…] call names no knot block, or 'knot' is called without a name.
+    """
     b = _Builder(rs, script_dir)
     b.compile_rule_actions()
     acts = np.asarray(b.actions, np.int64).reshape(-1, 5)
@@ -204,7 +280,7 @@ def compile_rule_set(rs: RuleSet, script_dir: Path | None = None) -> RuleProgram
     pools = b.sets.pools
     slots = _depth_slots(rs)
     return RuleProgram(
-        **_rule_columns(rs),  # type: ignore[arg-type]
+        **_rule_columns(rs, knots or {}),  # type: ignore[arg-type]
         rule_act=b.act_ranges,
         rule_slot=slots,
         act_kind=acts[:, 0].astype(np.int8),

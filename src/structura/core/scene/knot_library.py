@@ -1,52 +1,22 @@
-"""Curated knot library (KNOTS_TAB_PLAN Phase 0): the named knots of the future "Knots" dock panel.
+"""Curated knot library (KNOTS_TAB_PLAN Phase 0): the named knots of the "Knots" dock panel.
 
 A knot is a name plus one or more components; a component is a closed or open bead polyline with a tube radius
-and a colour. Phase 0 fixes this catalogue format and seeds it with the first curated knots; the smooth-tube
-geometry, the preview/render integration and the big catalogues land in later phases.
+and a colour (``core.scene.knot``). Phase 0 fixes this catalogue format and seeds it with the first curated
+knots; a knot can also be declared in a script's own 'knot NAME { … }' block (Phase 2, ``core.lang.v2.blocks``),
+and both forms travel to the builder as the same ``Knot``.
 """
 
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-Vec3 = tuple[float, float, float]
+from .knot import Knot, KnotComponent
+
+__all__ = ["KNOTS_FILE", "Knot", "KnotComponent", "knots"]
 
 KNOTS_FILE = Path(__file__).resolve().parent / "knot_library.toml"
-
-
-@dataclass(frozen=True)
-class KnotComponent:
-    """One knot component: a bead polyline closed or open, with a tube radius and a colour.
-
-    Attributes:
-        beads: The bead positions in scene units, in the knot's own frame.
-        closed: Whether the polyline closes into a loop.
-        radius: The tube radius in scene units.
-        rgba: The colour of the component as (red, green, blue, alpha).
-    """
-
-    beads: tuple[Vec3, ...]
-    closed: bool
-    radius: float
-    rgba: tuple[float, ...]
-
-
-@dataclass(frozen=True)
-class Knot:
-    """A named knot: one or more components (a knot may be a link of several of them).
-
-    Attributes:
-        name: The catalogue name.
-        doc: One line on what the knot is.
-        components: Its components in order.
-    """
-
-    name: str
-    doc: str
-    components: tuple[KnotComponent, ...]
 
 
 @cache

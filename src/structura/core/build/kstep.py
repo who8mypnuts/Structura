@@ -70,14 +70,15 @@ def _culled(work, ctl, ctl_f) -> bool:  # type: ignore[no-untyped-def]
 def _room(  # type: ignore[no-untyped-def]
     ctl, rule: int, n_len: int, n_cap: int, out_cap: int, aux_cap: int, knot_cap: int, ev_cap: int, limits
 ) -> int:
-    """limits[r] = (max children, max events) of one application of rule r."""
+    """limits[r] = (max children, max events, max output rows) of one application of rule r."""
     if n_len + limits[rule, 0] > n_cap:
         ctl[ST_NEED] = n_len + limits[rule, 0]
         return NEED_STATE
+    rows = limits[rule, 2]
     if (
-        ctl[ST_NOUT] + 1 > out_cap
+        ctl[ST_NOUT] + rows > out_cap
         or ctl[ST_NAUX] + 1 > aux_cap
-        or ctl[ST_NKNOTS] + 1 > knot_cap
+        or ctl[ST_NKNOTS] + rows > knot_cap
         or ctl[ST_NEV] + limits[rule, 1] > ev_cap
     ):
         return NEED_OUT

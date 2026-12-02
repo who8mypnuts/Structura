@@ -9,7 +9,8 @@ from pathlib import Path
 import numpy as np
 
 from ..lang.compile.setops import SceneEvent
-from .ir import KNOT_AUX_STRIDE, SceneIR
+from .ir import SceneIR
+from .knot import KNOT_AUX_STRIDE
 
 ARRAYS = ("kind", "xform", "rgba", "tag", "source", "generation", "aux", "aux_data", "aux_k")
 

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from .catalog import (
+    PrimitiveSpec,
     all_primitives,
     diagnostic_specs,
     modifiers,
@@ -61,10 +62,17 @@ def _operator_entries() -> tuple[Entry, ...]:
                        tuple(a.name for a in o.aliases)) for o in operators())  # fmt: skip
 
 
+def _primitive_call(spec: PrimitiveSpec) -> str:
+    """How a primitive is written: 'cone[r]', 'knot[NAME]', or just its name."""
+    if spec.param is not None:
+        return f"{spec.name}[r]"
+    return f"{spec.name}[NAME]" if not spec.bare else spec.name
+
+
 def _block_entries() -> tuple[Entry, ...]:
     entries = []
     for block in v2_blocks().values():
-        entries.append(Entry(f"block-{block.name}", block.name, f"{block.name} {{ key value … }}", block.doc))
+        entries.append(Entry(f"block-{block.name}", block.name, block.sig, block.doc))
         entries += [Entry(f"block-{block.name}-{k.name}", f"{block.name} · {k.name}", f"{k.name} ‹{k.value}›", k.doc)
                     for k in block.keys]  # fmt: skip
     return tuple(entries)
@@ -84,7 +92,7 @@ def sections() -> tuple[Section, ...]:
                 tuple(Entry(f"op-{m.name}", m.name, " ".join([m.name, *(f"‹{a}›" for a in m.args)]), m.doc,
                             tuple(a.name for a in m.aliases)) for m in modifiers())),
         Section("primitives", "Primitives", "Built-in shapes; 'box::tag' selects a material or render class.",
-                tuple(Entry(f"prim-{p.name}", p.name, f"{p.name}[r]" if p.param is not None else p.name, p.doc)
+                tuple(Entry(f"prim-{p.name}", p.name, _primitive_call(p), p.doc)
                       for p in all_primitives())),
         Section("settings", "Settings", "'set KEY VALUE' at the top level or inside a rule.",
                 tuple(Entry(f"set-{s.key}", s.key, f"set {s.key} ‹{s.value}›", s.doc, s.aliases)

@@ -10,7 +10,8 @@ import numpy as np
 from PySide6.QtCore import QObject, Slot
 from PySide6.QtQml import QJSEngine, QJSValue
 
-from ..core.scene.ir import KNOT_AUX_STRIDE, PrimitiveKind, SceneIR
+from ..core.scene.ir import PrimitiveKind, SceneIR
+from ..core.scene.knot import KNOT_AUX_STRIDE
 
 VECTOR3 = "function Vector3(x, y, z) { this.x = x || 0; this.y = y || 0; this.z = z || 0; }"
 CANCELLED = "structura: cancelled"

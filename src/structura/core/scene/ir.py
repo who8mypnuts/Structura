@@ -15,6 +15,7 @@ import numpy as np
 
 from ..lang.compile.setops import SceneEvent
 from .declarations import SceneDeclarations
+from .knot import KNOT_AUX_STRIDE
 
 
 class PrimitiveKind(IntEnum):
@@ -58,8 +59,8 @@ LEGACY_KIND = np.array(
 )
 
 # Knot aux row: bead count (0) + 3 per bead + closed flag + radius (KNOTS_TAB_PLAN Phase 1 decision: a dedicated
-# knot aux table — the classic 13-column aux row is owned by mesh / triangle / parameter kinds).
-KNOT_AUX_STRIDE = 1 + 3 * 1024 + 2  # holds a bead count of up to 1024 beads
+# knot aux table — the classic 13-column aux row is owned by mesh / triangle / parameter kinds). The stride and the
+# payload layout live in core/scene/knot.py, next to the object model that packs and reads it.
 
 
 def legacy_vectors(xform: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:

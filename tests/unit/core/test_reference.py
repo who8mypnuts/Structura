@@ -49,6 +49,6 @@ def test_v2_completion_contexts() -> None:
         return [i.label for i in complete(text, len(text)).items]
 
     assert labels("#version 2\nmaterial gold {\n  rou") == ["roughness"]
-    assert labels("#version 2\nbox\n")[:5] == ["material", "light", "environment", "camera", "render"]
+    assert labels("#version 2\nbox\n")[:6] == ["material", "light", "knot", "environment", "camera", "render"]
     assert labels("{ x (si") == ["sin"]
     assert "include" not in labels("#") and "param" in labels("#")

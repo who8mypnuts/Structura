@@ -40,6 +40,7 @@ def compile_script(
     pre = LegacyPreprocessor(fr.v2).process(fr.text, seed)
     names = timeline_names(frame, fps)
     source = after_preprocessing(apply_gui_parameters(pre.text, pre.parameters, params, fr.v2), fr, names)
-    program = compile_rule_set(build_rule_set(parse_legacy(source, fr.v2), fr.v2), script_dir)
+    knots = fr.declarations.knots if fr.declarations is not None else {}
+    program = compile_rule_set(build_rule_set(parse_legacy(source, fr.v2), fr.v2), script_dir, knots)
     program = replace(program, declarations=fr.declarations)
     return CompiledScript(program, tuple(pre.parameters), (*fr.diagnostics, *pre.diagnostics), source)

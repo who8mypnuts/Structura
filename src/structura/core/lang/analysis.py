@@ -205,7 +205,9 @@ def _analyze(
     dialect = 2 if fr.v2 else 1
     diagnostics += lint(LintInput(text, source, parsed, pm, dialect, pre.defines, fr.declarations))
     try:
-        program = replace(compile_rule_set(build_rule_set(parsed, fr.v2), script_dir), declarations=fr.declarations)
+        knots = fr.declarations.knots if fr.declarations is not None else {}
+        program = replace(compile_rule_set(build_rule_set(parsed, fr.v2), script_dir, knots),
+                          declarations=fr.declarations)  # fmt: skip
     except (ParseError, StructuraError) as exc:
         span = pm.span(getattr(exc, "span", None))
         if isinstance(exc, UnresolvedRuleError) and exc.name in refs:

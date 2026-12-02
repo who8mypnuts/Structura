@@ -169,11 +169,23 @@ def _aux_row(tables, r: int, work, outbuf, row: int) -> None:  # type: ignore[no
 
 
 @kernel
+def _knot_row(tables, r: int, j: int, outbuf, ctl) -> None:  # type: ignore[no-untyped-def]
+    """Copies component ``j`` of a knot rule's payload into the knot aux table and points the row at it."""
+    src, row = tables.rule_knot[r] + j, ctl[ST_NKNOTS]
+    n = int(tables.knot_rows[src, 0])
+    outbuf.aux_k[row, 0] = n
+    for k in range(3 * n + 2):
+        outbuf.aux_k[row, 1 + k] = tables.knot_rows[src, 1 + k]
+    outbuf.aux[ctl[ST_NOUT]] = row
+    ctl[ST_NKNOTS] = row + 1
+
+
+@kernel
 def emit(tables, r: int, work, outbuf, ctl) -> int:  # type: ignore[no-untyped-def]
     """Counts and writes the object that rule ``r`` makes.
 
     Templates count nothing; a mesh without a previous frame is counted but not drawn, as in Structure Synth 1.5;
-    v1 cylinders are drawn (1.5 drew nothing for them).
+    v1 cylinders are drawn (1.5 drew nothing for them). A knot[NAME] writes one row per component of its block.
 
     Args:
         tables: The compiled rule tables.
@@ -186,32 +198,31 @@ def emit(tables, r: int, work, outbuf, ctl) -> int:  # type: ignore[no-untyped-d
         RUNNING: emitting never ends the build (limits are checked per generation).
     """
     prim = tables.rule_prim[r]
+    rows = tables.rule_knot_count[r] if prim == PRIM_KNOT else 1
     if prim != PRIM_TEMPLATE:
-        ctl[ST_OBJECTS] += 1
+        ctl[ST_OBJECTS] += rows
         if prim == PRIM_MESH and work.i[0, I_HASPREV] == 0:
             return RUNNING  # counted, but Structure Synth 1.5 draws nothing (a mesh needs a previous frame)
-    n, f = ctl[ST_NOUT], work.f
-    tag = tables.rule_tag[r]
-    outbuf.kind[n], outbuf.tag[n], outbuf.src[n], outbuf.gen[n], outbuf.aux[n] = (
-        prim,
-        tag if tag != 0 else work.i[0, I_MAT],  # an explicit tag beats the inherited v2 'mat'
-        work.i[0, I_SRC],
-        work.i[0, I_GEN],
-        -1,
-    )
-    _matrix(f, F_M, outbuf.xf, n)
+    f, tag = work.f, tables.rule_tag[r]
     red, green, blue = hsv_to_rgb32(f[0, F_HSV], f[0, F_HSV + 1], f[0, F_HSV + 2])
-    outbuf.rgba[n, 0], outbuf.rgba[n, 1], outbuf.rgba[n, 2], outbuf.rgba[n, 3] = red, green, blue, f[0, F_ALPHA]
-    if prim == PRIM_KNOT:
-        # Phase 1: a knot allocates a row of the dedicated knot aux table (beads / closure / radius), which has
-        # its own counter — a knot payload is 3075 floats, far too big to be sized with the classic aux table.
-        outbuf.aux[n] = ctl[ST_NKNOTS]
-        ctl[ST_NKNOTS] += 1
-    elif prim == PRIM_MESH or prim == PRIM_TRIANGLE or has_param(prim):
-        _aux_row(tables, r, work, outbuf, ctl[ST_NAUX])
-        outbuf.aux[n] = ctl[ST_NAUX]
-        ctl[ST_NAUX] += 1
-    ctl[ST_NOUT] = n + 1
+    for j in range(rows):
+        n = ctl[ST_NOUT]
+        outbuf.kind[n], outbuf.tag[n], outbuf.src[n], outbuf.gen[n], outbuf.aux[n] = (
+            prim,
+            tag if tag != 0 else work.i[0, I_MAT],  # an explicit tag beats the inherited v2 'mat'
+            work.i[0, I_SRC],
+            work.i[0, I_GEN],
+            -1,
+        )
+        _matrix(f, F_M, outbuf.xf, n)
+        outbuf.rgba[n, 0], outbuf.rgba[n, 1], outbuf.rgba[n, 2], outbuf.rgba[n, 3] = red, green, blue, f[0, F_ALPHA]
+        if prim == PRIM_KNOT:
+            _knot_row(tables, r, j, outbuf, ctl)
+        elif prim == PRIM_MESH or prim == PRIM_TRIANGLE or has_param(prim):
+            _aux_row(tables, r, work, outbuf, ctl[ST_NAUX])
+            outbuf.aux[n] = ctl[ST_NAUX]
+            ctl[ST_NAUX] += 1
+        ctl[ST_NOUT] = n + 1
     return RUNNING
 
 

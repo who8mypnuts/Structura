@@ -10,7 +10,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ..scene.ir import KNOT_AUX_STRIDE
+from ..scene.knot import KNOT_AUX_STRIDE
 
 ABSENT = np.int32(-(2**31))  # "rule not in the depth map"
 

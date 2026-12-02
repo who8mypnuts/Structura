@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 
 from structura.core.build.api import build_scene
-from structura.core.build.krules import PRIM_KNOT
 from structura.core.errors import BuildError, UnresolvedRuleError
 from structura.core.geometry.tessellate import tessellate
 from structura.core.lang.analysis import analyze
@@ -28,14 +27,14 @@ def test_v2_primitives_build_with_their_parameters() -> None:
 
 
 def test_a_knot_allocates_a_row_of_the_knot_aux_table() -> None:
-    """Phase 1: a knot gets its own payload row (12 KB, so not the classic 13-float aux table). There is no script
-    spelling yet — Phase 2 — so the compiled primitive id is patched to the knot's catalog id."""
-    program = compile_script("#version 2\nbox\n").program
-    program.rule_prim[...] = PRIM_KNOT
-    scene = build_scene(program).scene
+    """Phase 2: 'knot[NAME]' draws the block's beads through the dedicated knot aux table (12 KB per component,
+    so not the classic 13-float aux row); one scene row and one payload row per component."""
+    text = "#version 2\nknot k { bead 0 0 0\n bead 1 0 0\n bead 1 1 0 }\nknot[k]\n"
+    scene = _build(text)
     assert [K(k) for k in scene.kind] == [K.KNOT]
     assert scene.aux.tolist() == [0] and scene.aux_data.shape[0] == 0  # no classic aux row
     assert scene.aux_k.shape == (1, KNOT_AUX_STRIDE)  # one knot payload row
+    assert int(scene.aux_k[0, 0]) == 3 and scene.aux_k[0, 10] == 1.0  # three beads, closed
 
 
 def test_v1_keeps_its_meaning() -> None:

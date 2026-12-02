@@ -130,6 +130,27 @@ value = "colour"
 doc = "Light colour."
 
 [[block]]
+name = "knot"
+sig = "knot NAME { … }"
+doc = "A named knot: 'knot NAME { … }', drawn by 'knot[NAME]'. Its body is line-oriented: a 'component' line starts a component (a link has several; the first one is implicit), 'closed' and 'radius' set it, and every 'bead x y z' appends a bead."
+[[block.key]]
+name = "component"
+value = "radius NUMBER | closed BOOL"
+doc = "Starts a component: the closure and the tube radius of the beads that follow (defaults: closed true, radius 0.02)."
+[[block.key]]
+name = "closed"
+value = "bool"
+doc = "Whether the component's beads close into a loop (default true: an open bead line gets round end caps)."
+[[block.key]]
+name = "radius"
+value = "float"
+doc = "Tube radius in scene units (default 0.02)."
+[[block.key]]
+name = "bead"
+value = "x y z"
+doc = "Appends a bead at (x, y, z) in the knot's own frame; a component holds up to 1024 beads."
+
+[[block]]
 name = "environment"
 doc = "What camera rays and indirect light see when they miss the structure."
 [[block.key]]

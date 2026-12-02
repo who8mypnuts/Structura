@@ -19,8 +19,9 @@ import numpy as np
 from ..core.color import srgb_to_linear
 from ..core.geometry.triangles import scene_triangles
 from ..core.geometry.v2_shapes import tube_ends
-from ..core.scene.ir import KNOT_AUX_STRIDE, SceneIR
 from ..core.scene.ir import PrimitiveKind as K
+from ..core.scene.ir import SceneIR
+from ..core.scene.knot import KNOT_AUX_STRIDE
 from .kernels.scene import (  # the layouts the kernels read (one definition)
     PF_GENERATION,
     PRIM_F,

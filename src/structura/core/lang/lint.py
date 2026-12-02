@@ -210,8 +210,27 @@ def overridden_settings(inp: LintInput) -> list[Diagnostic]:
     return out
 
 
+KNOT_CALL = re.compile(r"knot\[([\w-]+)\]")
+
+
+def knot_usage(inp: LintInput) -> list[Diagnostic]:
+    """W118 (v2): a 'knot NAME { … }' block that no 'knot[NAME]' call draws."""
+    decl = inp.declarations
+    if decl is None or not decl.knots:
+        return []
+    used = {m.group(1).lower() for call in _calls(inp.program) if (m := KNOT_CALL.match(call.target))}
+    out = []
+    for name in decl.knots:
+        if name in used:
+            continue
+        line = re.search(rf"(?mi)^[ \t]*knot[ \t]+{re.escape(name)}\b.*$", inp.text)
+        out.append(diagnostic("W118", f"knot '{name}' is declared but never drawn: call knot[{name}]",
+                              Span(line.start(), line.end()) if line else inp.span(Span(0, 0))))  # fmt: skip
+    return out
+
+
 CHECKS = (unused_and_unreachable, unbounded_recursion, zero_weights, obsolete_settings, legacy_aliases,
-          v1_cylinders, material_resolution, overridden_settings)  # fmt: skip
+          v1_cylinders, material_resolution, overridden_settings, knot_usage)  # fmt: skip
 
 
 def lint(inp: LintInput) -> list[Diagnostic]:

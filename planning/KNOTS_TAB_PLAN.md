@@ -349,11 +349,12 @@ the repo’s own “build the primitive before the panel” instinct and keeps e
 
 ## 13. Next step
 
-Phases 0 and 1 are implemented (2026-11-23 / 2026-12-01). Phase 1 makes `PrimitiveKind.KNOT` a first-class scene
-kind: it builds, tessellates, previews, renders (preview, precision GPU and CPU paths), emits light, reports,
-picks and exports — see the change log for the file-by-file inventory. The next concrete action is Phase 2 (knot as
-EisenScript text, so a knot can actually be *authored* and saved); the KnotPlot ASCII conversion remains an open
-item (§9).
+Phases 0, 1 and 2 are implemented (2026-11-23 / 2026-12-01 / 2026-12-01). Phase 2 makes a knot authorable as
+EisenScript text: a `knot NAME { … }` block declares the beads and `knot[NAME]` draws them, so a knot is a real
+structure — it compiles, lints, completes, estimates, previews, renders and exports like any other script, and
+`core/scene/knot_script.py` writes a knot back out as such a script. The next concrete action is Phase 3 (the
+Knots dock panel: gallery, editor, live preview, materials, Save as Script…), which consumes
+`knot_script()`/`knot_block()` and the `knots()` library; the KnotPlot ASCII conversion remains an open item (§9).
 
 ---
 
@@ -426,3 +427,50 @@ item (§9).
     `ui/report_actions.py` no `build_report`) — unrelated to knots. All four SKL targets still emit for both
     modules (`aov` 44933/33177/29857/27652 chars for CUDA/OpenCL/WGSL/GLSL, `render`
     130671/117263/84973/77835).
+- **2026-12-01** — **Phase 2 implemented** — a knot is EisenScript text: `knot NAME { … }` declares it and
+  `knot[NAME]` draws it, so a saved knot is an ordinary, editable structure. No UI yet (Phase 3).
+  - **Object model** (`core/scene/knot.py`, new): `Knot` / `KnotComponent` moved out of `knot_library.py` (which
+    re-exports them) and given the payload contract next to the data — `MAX_BEADS = 1024`,
+    `KNOT_AUX_STRIDE = 3075`, `payload(component)` and the `beads_of` / `closed_of` / `radius_of` readers, so the
+    compiler writes and the renderer reads the same row through one module. `ir.py` imports the stride from there.
+  - **Script syntax** (`catalog/primitives.toml`, `v2_blocks.toml`, `v2/blocks.py`, `v2/knot_block.py` (new),
+    `resolve.py`, `catalog/__init__.py`): `[[v2_primitive]] name = "knot" id = 14` with `bare = false` (the name
+    alone is no primitive: `knot[NAME]` needs its block), and a line-oriented block body —
+    `component [closed true|false] [radius r]` starts a component (the first is implicit), `bead x y z` appends a
+    bead. The block is parsed into `SceneDeclarations.knots` (lower-case name → `Knot`); `_bracket_primitive`
+    turns `knot[NAME]` into `ResolvedRule.knot` (and `knot[]`/`knot[a b]` into E014). `PrimitiveSpec.bare` is the
+    new catalogue field that keeps `knot` out of the bare primitive list, so `knot` alone is E014 and in v1 E018.
+  - **Compilation** (`compile/program.py`, `lang/api.py`, `lang/analysis.py`): two rule columns `rule_knot`
+    (first payload row, -1) and `rule_knot_count` (components = emitted rows) plus the `knot_rows`
+    `float32[K, KNOT_AUX_STRIDE]` table (in `ARRAY_FIELDS`, so it travels with the program); `compile_rule_set`
+    takes the declared knots and packs one row per component (a call naming no block is E003 at the call site).
+  - **Builder** (`build/krules.py`, `build/limits.py`, `build/kstep.py`): `_knot_row` copies a component's
+    compact payload (`3n+3` floats) into the knot aux table; `emit` writes one scene row per component (sharing
+    the state's matrix/colour/tag) and counts them all. Capacity planning's per-rule limits gained a third
+    column (max output rows), which `_room` reserves for the output, aux and knot tables — a link no longer
+    overflows a buffer that assumed one row per application.
+  - **Emitter** (`core/scene/knot_script.py`, new): `knot_block(knot)` writes the block, `knot_script(knot)` a
+    complete `#version 2` script (block + one call, in the first component's colour, optionally `::tag`), and
+    `knot_name` makes a script-safe name (`3_1` → `k3_1`). Round trip: compiling a written script rebuilds the
+    beads, closure and radius (float32) of every curated knot.
+  - **Editor surface** (`lang/lint.py`, `catalog/diagnostics.toml`, `lang/reference.py`, `lang/assist.py`,
+    `lang/to_legacy.py`): new W118 "knot block is never drawn"; `knot` is in completion (statement + block keys +
+    the primitive), hover (`prim-knot`, `block-knot-bead`), the F1 reference (`knot[NAME]` signature) and the
+    estimator (a call counts one object); the 1.5 conversion now derives the v2 primitive list from the catalogue
+    (so `knot` calls are removed) and names knots in the dropped-blocks note.
+  - **Tests**: `tests/unit/core/test_knot_script.py` (17 cases: build, multi-component link, tessellation/preview,
+    round trip of every curated knot, save-as-structure with a tag, colour/name emitter, block diagnostics, a
+    component without beads, a block without a name, W118, missing block, bare/bad calls, v1 rejection,
+    completion, estimate, 1.5 conversion) and the Phase 1 placeholder in `test_v2_primitives.py` replaced by real
+    `knot[NAME]` coverage.
+  - **Known/approximations**: the payload has no colour (Phase 1 layout), so a link's components share the state
+    colour and the emitter writes the first component's colour as the call's `{ color … }`; a block therefore
+    round-trips geometry, not per-component colour. Two `component` lines with no beads between them report the
+    empty one (E017) and keep the rest.
+  - **Gates**: `ruff check`, `ruff format --check` (changed files), `mypy --strict` (no new errors: 12 pre-existing
+    in `ui/reporting.py`, `ui/report_actions.py`, `ui/viewport/cpu_viewport.py`), `lint-imports` (2 contracts),
+    `tools/check_sizes.py` and `gen_reference --check` green; docs/05, docs/reference and the bundled help
+    regenerated. `update_translations --check` reports the catalogues stale, but that is pre-existing and
+    unrelated (the .ts files lack ordinary UI strings; reverting the i18n files leaves the same three 'stale'
+    lines) — Phase 2 adds no `tr()` string, its text lives in the catalogues. The Structure Synth 1.5 golden
+    corpus is unchanged (943).
