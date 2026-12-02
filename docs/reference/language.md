@@ -152,10 +152,12 @@ Top-level blocks of EisenScript v2 ('#version 2').
 | `light · cone` | `cone ‹degrees›` | spot: half-angle of the cone. |
 | `light · blend` | `blend ‹0..1›` | spot: fraction of the cone used for the soft edge. |
 | `light · color` | `color ‹colour›` | Light colour. |
-| `knot` | `knot NAME { … }` | A named knot: 'knot NAME { … }', drawn by 'knot[NAME]'. Its body is line-oriented: a 'component' line starts a component (a link has several; the first one is implicit), 'closed' and 'radius' set it, and every 'bead x y z' appends a bead. |
-| `knot · component` | `component ‹radius NUMBER \| closed BOOL›` | Starts a component: the closure and the tube radius of the beads that follow (defaults: closed true, radius 0.02). |
+| `knot` | `knot NAME { … }` | A named knot: 'knot NAME { … }', drawn by 'knot[NAME]'. Its body is line-oriented: a 'component' line starts a component (a link has several; the first one is implicit), 'closed', 'radius', 'color' and 'alpha' set it, and every 'bead x y z' appends a bead. |
+| `knot · component` | `component ‹radius NUMBER \| closed BOOL \| color COLOR \| alpha NUMBER›` | Starts a component: the closure, tube radius and colour of the beads that follow (defaults: closed true, radius 0.02, the state's colour). |
 | `knot · closed` | `closed ‹bool›` | Whether the component's beads close into a loop (default true: an open bead line gets round end caps). |
 | `knot · radius` | `radius ‹float›` | Tube radius in scene units (default 0.02). |
+| `knot · color` | `color ‹COLOR›` | The component's own colour (default: the state's colour, so '{ color … } knot[NAME]' still applies). |
+| `knot · alpha` | `alpha ‹float›` | The opacity of the component's 'color' (0..1, default 1). |
 | `knot · bead` | `bead ‹x y z›` | Appends a bead at (x, y, z) in the knot's own frame; a component holds up to 1024 beads. |
 | `environment` | `environment { key value … }` | What camera rays and indirect light see when they miss the structure. |
 | `environment · type` | `type ‹sunsky \| hdri \| color \| gradient›` | sunsky: the Preetham clear sky for the first sun light; hdri: an image (importance-sampled); color: uniform; gradient: top to bottom. |

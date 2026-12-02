@@ -3,7 +3,7 @@
 ``knot_block`` writes the 'knot NAME { … }' block of a knot and ``knot_script`` wraps it in a complete
 '#version 2' script whose call draws it, so a knot can be saved, opened, edited, built, previewed, rendered and
 exported like any other structure. The text round-trips: ``compile_script(knot_script(knot))`` builds the same
-beads, closure and radius back (``core.lang.v2.knot_block`` is the reader).
+beads, closure, radius and per-component colours back (``core.lang.v2.knot_block`` is the reader).
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import re
 from .knot import Knot, KnotComponent
 
 _NAME = re.compile(r"[^0-9A-Za-z_]")
+RGBA = tuple[float, float, float, float]
 
 
 def knot_name(name: str) -> str:
@@ -34,12 +35,20 @@ def _number(value: float) -> str:
     return repr(float(value))
 
 
-def _colour(component: KnotComponent) -> str:
-    """The '{ color … }' prefix a call needs to draw a component in its colour ('' for the default colour)."""
+def _rgba(component: KnotComponent) -> RGBA | None:
+    """The component's own colour, clamped to 0..1 (None: it takes the state's colour)."""
+    if component.rgba is None:
+        return None
     rgba = tuple(component.rgba) + (1.0,) * (4 - len(component.rgba))
     red, green, blue, alpha = (min(1.0, max(0.0, float(c))) for c in rgba[:4])
+    return red, green, blue, alpha
+
+
+def _colour(rgba: RGBA) -> str:
+    """'color #1a80e6 alpha 0.5' — the component-line attributes that write a colour back."""
+    red, green, blue, alpha = rgba
     hexed = f"#{round(red * 255):02x}{round(green * 255):02x}{round(blue * 255):02x}"
-    return f"{{ color {hexed} a {_number(alpha)} }}" if alpha < 1.0 else f"{{ color {hexed} }}"
+    return f"color {hexed}" + (f" alpha {_number(alpha)}" if alpha < 1.0 else "")
 
 
 def knot_block(knot: Knot) -> str:
@@ -54,14 +63,21 @@ def knot_block(knot: Knot) -> str:
     lines = [f"knot {knot_name(knot.name)} {{"]
     for component in knot.components:
         closed = "true" if component.closed else "false"
-        lines.append(f"  component closed {closed} radius {_number(component.radius)}")
+        attrs = [f"closed {closed}", f"radius {_number(component.radius)}"]
+        rgba = _rgba(component)
+        if rgba is not None:
+            attrs.append(_colour(rgba))
+        lines.append(f"  component {' '.join(attrs)}")
         lines.extend(f"  bead {_number(x)} {_number(y)} {_number(z)}" for x, y, z in component.beads)
     lines.append("}")
     return "\n".join(lines)
 
 
 def knot_script(knot: Knot, *, tag: str = "") -> str:
-    """A complete script that draws a knot: the block and one call in the first component's colour.
+    """A complete script that draws a knot: the block and one call that draws it.
+
+    A component's colour lives on its 'component' line, so the call needs no '{ color … }' prefix and the knot
+    keeps obeying any colour the surrounding script gives it when its components have none.
 
     Args:
         knot: The knot to save as a structure.
@@ -74,5 +90,5 @@ def knot_script(knot: Knot, *, tag: str = "") -> str:
         raise ValueError(f"knot {knot.name!r} has no components")
     name = knot_name(knot.name)
     heading = f"// {knot.name} — {knot.doc}" if knot.doc else f"// {knot.name}"
-    call = f"{_colour(knot.components[0])} knot[{name}]" + (f"::{tag}" if tag else "")
+    call = f"knot[{name}]" + (f"::{tag}" if tag else "")
     return f"#version 2\n{heading}\n\n{knot_block(knot)}\n\n{call}\n"

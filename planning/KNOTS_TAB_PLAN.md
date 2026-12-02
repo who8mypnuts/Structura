@@ -442,31 +442,37 @@ Knots dock panel: gallery, editor, live preview, materials, Save as Script…), 
     new catalogue field that keeps `knot` out of the bare primitive list, so `knot` alone is E014 and in v1 E018.
   - **Compilation** (`compile/program.py`, `lang/api.py`, `lang/analysis.py`): two rule columns `rule_knot`
     (first payload row, -1) and `rule_knot_count` (components = emitted rows) plus the `knot_rows`
-    `float32[K, KNOT_AUX_STRIDE]` table (in `ARRAY_FIELDS`, so it travels with the program); `compile_rule_set`
-    takes the declared knots and packs one row per component (a call naming no block is E003 at the call site).
+    `float32[K, KNOT_AUX_STRIDE]` and `rule_knot_rgba` `float32[K, 5]` (r, g, b, a, explicit) tables (both in
+    `ARRAY_FIELDS`, so they travel with the program); `compile_rule_set` takes the declared knots and packs one
+    row per component (a call naming no block is E003 at the call site).
   - **Builder** (`build/krules.py`, `build/limits.py`, `build/kstep.py`): `_knot_row` copies a component's
-    compact payload (`3n+3` floats) into the knot aux table; `emit` writes one scene row per component (sharing
-    the state's matrix/colour/tag) and counts them all. Capacity planning's per-rule limits gained a third
-    column (max output rows), which `_room` reserves for the output, aux and knot tables — a link no longer
-    overflows a buffer that assumed one row per application.
-  - **Emitter** (`core/scene/knot_script.py`, new): `knot_block(knot)` writes the block, `knot_script(knot)` a
-    complete `#version 2` script (block + one call, in the first component's colour, optionally `::tag`), and
-    `knot_name` makes a script-safe name (`3_1` → `k3_1`). Round trip: compiling a written script rebuilds the
-    beads, closure and radius (float32) of every curated knot.
+    compact payload (`3n+3` floats) into the knot aux table and, when the component has its own `color`, its
+    colour over the row's state colour; `emit` writes one scene row per component (sharing the state's
+    matrix/tag) and counts them all. Capacity planning's per-rule limits gained a third column (max output
+    rows), which `_room` reserves for the output, aux and knot tables — a link no longer overflows a buffer that
+    assumed one row per application.
+  - **Colour** (`core/scene/knot.py`, `v2/knot_block.py`): `KnotComponent.rgba` is optional (`None`: the
+    state's colour) and `colour_row` packs it; the block accepts `color COLOR` and `alpha a` on a component line
+    (a bad colour is E017, `alpha` without `color` is E017, an out-of-range alpha is W117 and is clamped). A
+    component without a colour still takes `{ color … }`/rule colours, like every other primitive.
+  - **Emitter** (`core/scene/knot_script.py`, new): `knot_block(knot)` writes the block (colour and alpha on the
+    `component` line), `knot_script(knot)` a complete `#version 2` script (block + one bare call, optionally
+    `::tag`), and `knot_name` makes a script-safe name (`3_1` → `k3_1`). Round trip: compiling a written script
+    rebuilds the beads, closure, radius (float32) and per-component colour of every curated knot.
   - **Editor surface** (`lang/lint.py`, `catalog/diagnostics.toml`, `lang/reference.py`, `lang/assist.py`,
     `lang/to_legacy.py`): new W118 "knot block is never drawn"; `knot` is in completion (statement + block keys +
     the primitive), hover (`prim-knot`, `block-knot-bead`), the F1 reference (`knot[NAME]` signature) and the
     estimator (a call counts one object); the 1.5 conversion now derives the v2 primitive list from the catalogue
     (so `knot` calls are removed) and names knots in the dropped-blocks note.
-  - **Tests**: `tests/unit/core/test_knot_script.py` (17 cases: build, multi-component link, tessellation/preview,
-    round trip of every curated knot, save-as-structure with a tag, colour/name emitter, block diagnostics, a
+  - **Tests**: `tests/unit/core/test_knot_script.py` (19 cases: build, multi-component link, tessellation/preview,
+    round trip of every curated knot (geometry and colour), per-component colour, a colourless component taking
+    the state's colour, save-as-structure with a tag, colour/name emitter, block and colour diagnostics, a
     component without beads, a block without a name, W118, missing block, bare/bad calls, v1 rejection,
     completion, estimate, 1.5 conversion) and the Phase 1 placeholder in `test_v2_primitives.py` replaced by real
     `knot[NAME]` coverage.
-  - **Known/approximations**: the payload has no colour (Phase 1 layout), so a link's components share the state
-    colour and the emitter writes the first component's colour as the call's `{ color … }`; a block therefore
-    round-trips geometry, not per-component colour. Two `component` lines with no beads between them report the
-    empty one (E017) and keep the rest.
+  - **Known/approximations**: a colour is written back as `#rrggbb`, so it round-trips to 8 bits (a catalogue
+    colour with finer precision shifts by at most 1/255 per channel). Two `component` lines with no beads
+    between them report the empty one (E017) and keep the rest.
   - **Gates**: `ruff check`, `ruff format --check` (changed files), `mypy --strict` (no new errors: 12 pre-existing
     in `ui/reporting.py`, `ui/report_actions.py`, `ui/viewport/cpu_viewport.py`), `lint-imports` (2 contracts),
     `tools/check_sizes.py` and `gen_reference --check` green; docs/05, docs/reference and the bundled help

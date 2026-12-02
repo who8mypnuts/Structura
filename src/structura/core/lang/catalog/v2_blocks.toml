@@ -132,11 +132,11 @@ doc = "Light colour."
 [[block]]
 name = "knot"
 sig = "knot NAME { … }"
-doc = "A named knot: 'knot NAME { … }', drawn by 'knot[NAME]'. Its body is line-oriented: a 'component' line starts a component (a link has several; the first one is implicit), 'closed' and 'radius' set it, and every 'bead x y z' appends a bead."
+doc = "A named knot: 'knot NAME { … }', drawn by 'knot[NAME]'. Its body is line-oriented: a 'component' line starts a component (a link has several; the first one is implicit), 'closed', 'radius', 'color' and 'alpha' set it, and every 'bead x y z' appends a bead."
 [[block.key]]
 name = "component"
-value = "radius NUMBER | closed BOOL"
-doc = "Starts a component: the closure and the tube radius of the beads that follow (defaults: closed true, radius 0.02)."
+value = "radius NUMBER | closed BOOL | color COLOR | alpha NUMBER"
+doc = "Starts a component: the closure, tube radius and colour of the beads that follow (defaults: closed true, radius 0.02, the state's colour)."
 [[block.key]]
 name = "closed"
 value = "bool"
@@ -145,6 +145,14 @@ doc = "Whether the component's beads close into a loop (default true: an open be
 name = "radius"
 value = "float"
 doc = "Tube radius in scene units (default 0.02)."
+[[block.key]]
+name = "color"
+value = "COLOR"
+doc = "The component's own colour (default: the state's colour, so '{ color … } knot[NAME]' still applies)."
+[[block.key]]
+name = "alpha"
+value = "float"
+doc = "The opacity of the component's 'color' (0..1, default 1)."
 [[block.key]]
 name = "bead"
 value = "x y z"

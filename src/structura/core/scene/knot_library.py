@@ -1,9 +1,9 @@
 """Curated knot library (KNOTS_TAB_PLAN Phase 0): the named knots of the "Knots" dock panel.
 
 A knot is a name plus one or more components; a component is a closed or open bead polyline with a tube radius
-and a colour (``core.scene.knot``). Phase 0 fixes this catalogue format and seeds it with the first curated
-knots; a knot can also be declared in a script's own 'knot NAME { … }' block (Phase 2, ``core.lang.v2.blocks``),
-and both forms travel to the builder as the same ``Knot``.
+and an optional colour (``core.scene.knot``). Phase 0 fixes this catalogue format and seeds it with the first
+curated knots; a knot can also be declared in a script's own 'knot NAME { … }' block (Phase 2,
+``core.lang.v2.blocks``), and both forms travel to the builder as the same ``Knot``.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def knots() -> dict[str, Knot]:
                 beads=tuple((float(bead[0]), float(bead[1]), float(bead[2])) for bead in comp["beads"]),
                 closed=bool(comp.get("closed", False)),
                 radius=float(comp.get("radius", 0.0)),
-                rgba=tuple(float(c) for c in comp.get("rgba", (0.8, 0.2, 0.2, 1.0))),
+                rgba=tuple(float(c) for c in comp["rgba"]) if "rgba" in comp else None,
             )
             for comp in entry["components"]
         )

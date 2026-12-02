@@ -461,10 +461,14 @@ knot trefoil {
 ```
 
 The block body is line-oriented so a long bead list stays readable and diffable. `component [closed true|false]
-[radius r]` starts a component — a link has several, and the first one is implicit — `closed` and `radius` set the
-current component, and each `bead x y z` appends a bead in the knot's own frame (at most 1024 per component).
-`knot[NAME]` is drawn like a primitive: transformations, loops and `::tag` apply, and a link's components become
-separate objects in the state's colour.
+[radius r] [color COLOR] [alpha a]` starts a component — a link has several, and the first one is implicit —
+`closed`, `radius`, `color` and `alpha` set the current component, and each `bead x y z` appends a bead in the
+knot's own frame (at most 1024 per component). `knot[NAME]` is drawn like a primitive: transformations, loops and
+`::tag` apply, and a link's components become separate objects.
+
+A component's `color` is its own (sRGB, `#rrggbb` or a colour name) and `alpha` its opacity, so a link can draw
+each component in its own colour. A component without a `color` takes the state's colour, so `{ color … }
+knot[NAME]` and rule colours still apply to it.
 
 A block that no call names is a warning (`W118`); a `knot[NAME]` call with no block is `E003`, a malformed block
 line `E017`, and `knot` without a name `E014`. The generated [language reference](reference/language.md) lists

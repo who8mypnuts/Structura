@@ -89,11 +89,44 @@ def test_the_emitter_round_trips_every_curated_knot(name: str) -> None:
     knot = knots()[name]
     scene = _build(knot_script(knot))
     assert len(scene) == len(knot.components)
-    for row, component in zip(scene.aux_k, knot.components, strict=True):
+    for i, (row, component) in enumerate(zip(scene.aux_k, knot.components, strict=True)):
         _assert_beads(row, component.beads)
         assert closed_of(row) is component.closed
         assert radius_of(row) == pytest.approx(component.radius)
         assert float(row[3 * int(row[0]) + 2]) == pytest.approx(component.radius)
+        assert np.allclose(scene.rgba[i], component.rgba, atol=1.0 / 255.0)  # 8-bit hex rounds
+
+
+def test_a_component_can_have_its_own_colour() -> None:
+    text = (
+        "#version 2\n"
+        "knot link {\n"
+        "  component color #ff0000\n"
+        "  bead 0 0 0\n  bead 0.3 0 0\n"
+        "  component color #0000ff alpha 0.25\n"
+        "  bead 0.1 0.1 0.1\n  bead 0.4 0.4 0.4\n"
+        "}\n"
+        "knot[link]\n"
+    )
+    scene = _build(text)
+    assert np.allclose(scene.rgba[0], [1.0, 0.0, 0.0, 1.0])
+    assert np.allclose(scene.rgba[1], [0.0, 0.0, 1.0, 0.25])
+
+
+def test_a_component_without_a_colour_takes_the_states() -> None:
+    text = (
+        "#version 2\n"
+        "knot link {\n"
+        "  component color #ff0000\n"
+        "  bead 0 0 0\n  bead 0.3 0 0\n"
+        "  component\n"
+        "  bead 0.1 0.1 0.1\n  bead 0.4 0.4 0.4\n"
+        "}\n"
+        "{ color #00ff00 } knot[link]\n"
+    )
+    scene = _build(text)
+    assert np.allclose(scene.rgba[0], [1.0, 0.0, 0.0, 1.0])
+    assert np.allclose(scene.rgba[1], [0.0, 1.0, 0.0, 1.0])  # '{ color … }' still reaches the plain component
 
 
 def test_a_saved_knot_is_an_ordinary_structure() -> None:
@@ -106,7 +139,8 @@ def test_a_saved_knot_is_an_ordinary_structure() -> None:
 
 def test_the_emitter_writes_the_colour_and_a_script_safe_name() -> None:
     script = knot_script(knots()["trefoil"])
-    assert "{ color #d94033 }" in script and "knot trefoil {" in script
+    assert "color #d94033" in knot_block(knots()["trefoil"]) and "knot trefoil {" in script
+    assert "\nknot[trefoil]\n" in script and "{ color" not in script  # the colour lives on the component line
     assert knot_name("3_1") == "k3_1" and knot_name("Borromean rings") == "Borromean_rings"
     assert knot_block(knots()["trefoil"]).count("\n  bead ") == 64
 
@@ -117,6 +151,26 @@ def test_knot_block_diagnostics() -> None:
     assert [code for code, _ in codes] == ["W115", "E017", "E017", "E017"]
     assert "clossed" in codes[0][1] and "radius" in codes[3][1]
     assert [K(k) for k in _build(text).kind] == [K.KNOT]  # the good beads still build
+
+
+def test_knot_colour_diagnostics() -> None:
+    text = (
+        "#version 2\n"
+        "knot k {\n"
+        "  component color not-a-colour\n"
+        "  bead 0 0 0\n"
+        "  component alpha 0.5\n"  # alpha without a colour
+        "  bead 1 0 0\n"
+        "  component color #ffffff alpha 2\n"  # clamped
+        "  bead 2 0 0\n"
+        "}\n"
+        "knot[k]\n"
+    )
+    codes = [(d.code, d.message) for d in analyze(text).diagnostics]
+    assert [code for code, _ in codes] == ["E017", "W117", "E017"]
+    assert "color" in codes[0][1] and "clamped" in codes[1][1] and "color too" in codes[2][1]
+    scene = _build(text)
+    assert np.allclose(scene.rgba[2], [1.0, 1.0, 1.0, 1.0])  # 2 is clamped to 1
 
 
 def test_a_component_without_beads_is_reported_and_dropped() -> None:
@@ -166,6 +220,9 @@ def test_completion_offers_the_knot_block_and_its_keys() -> None:
     assert "knot" in statements
     text = "#version 2\nknot k {\n  ra"
     assert [i.label for i in complete(text, len(text)).items] == ["radius"]
+    for partial, expected in (("co", ["component", "color"]), ("al", ["alpha"])):
+        text = f"#version 2\nknot k {{\n  {partial}"
+        assert [i.label for i in complete(text, len(text)).items] == expected
 
 
 def test_the_estimator_counts_a_knot_call() -> None:

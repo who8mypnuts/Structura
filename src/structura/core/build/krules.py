@@ -170,13 +170,19 @@ def _aux_row(tables, r: int, work, outbuf, row: int) -> None:  # type: ignore[no
 
 @kernel
 def _knot_row(tables, r: int, j: int, outbuf, ctl) -> None:  # type: ignore[no-untyped-def]
-    """Copies component ``j`` of a knot rule's payload into the knot aux table and points the row at it."""
-    src, row = tables.rule_knot[r] + j, ctl[ST_NKNOTS]
-    n = int(tables.knot_rows[src, 0])
-    outbuf.aux_k[row, 0] = n
-    for k in range(3 * n + 2):
+    """Copies component ``j`` of a knot rule's payload into the knot aux table and points the row at it.
+
+    A component with its own 'color' also takes it as the row's colour; one without keeps the state's colour.
+    """
+    src, row, n = tables.rule_knot[r] + j, ctl[ST_NKNOTS], ctl[ST_NOUT]
+    beads = int(tables.knot_rows[src, 0])
+    outbuf.aux_k[row, 0] = beads
+    for k in range(3 * beads + 2):
         outbuf.aux_k[row, 1 + k] = tables.knot_rows[src, 1 + k]
-    outbuf.aux[ctl[ST_NOUT]] = row
+    if tables.rule_knot_rgba[src, 4] > 0.0:
+        for k in range(4):
+            outbuf.rgba[n, k] = tables.rule_knot_rgba[src, k]
+    outbuf.aux[n] = row
     ctl[ST_NKNOTS] = row + 1
 
 
