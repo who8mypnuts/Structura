@@ -31,7 +31,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp) / "smoke.es"
         script.write_text(SMOKE)
-        run(cli(), "render", script, "-o", Path(tmp) / "smoke.png", "--size", "32x24", "--samples", "2", "--device", "cpu")
+        run(cli(), "render", script, "-o", Path(tmp) / "smoke.png", "--size", "32x24", "--samples", "2",
+            "--device", "cpu")  # fmt: skip
     print(f"built {DIST}")
     return 0
 

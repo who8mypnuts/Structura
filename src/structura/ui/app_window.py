@@ -56,6 +56,7 @@ from .panels.examples import ExamplesPanel
 from .panels.files import FilesPanel
 from .panels.history import HistoryPanel
 from .panels.inspector import InspectorPanel
+from .panels.knots import KnotsPanel
 from .panels.lights import LightsPanel
 from .panels.materials import MaterialsPanel
 from .panels.outline import OutlinePanel
@@ -161,6 +162,7 @@ class MainWindow(QMainWindow):
         self.render_settings, self.timeline_panel = RenderSettingsPanel(), TimelinePanel()
         self.camera_panel, self.inspector, self.files = CameraPanel(), InspectorPanel(), FilesPanel()
         self.materials, self.lights = MaterialsPanel(), LightsPanel()
+        self.knots = KnotsPanel(self.renders, self.runner)
         self.render_queue = RenderQueue(self)
         self.queue_panel, self.activity = RenderQueuePanel(self.render_queue), ActivityPanel(self.runner)
         self.history = HistoryPanel()
@@ -198,8 +200,10 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status)
         self.panels = DockLayout(self)
         self.docks = self.panels.docks
-        widgets = {"Examples": self.examples, "Files": self.files, "Outline": self.outline,  # the first one is shown
-                   "Parameters": self.parameters, "Camera": self.camera_panel, "Inspector": self.inspector,
+        widgets = {"Examples": self.examples,  # the first one is shown
+                   "Files": self.files, "Knots": self.knots,
+                   "Outline": self.outline, "Parameters": self.parameters,
+                   "Camera": self.camera_panel, "Inspector": self.inspector,
                    "Materials": self.materials, "Lights": self.lights,
                    "Variations": self.variations, "Render Settings": self.render_settings,
                    "Problems": self.problems, "Console": self.console, "Build Stats": self.stats,
@@ -267,6 +271,9 @@ class MainWindow(QMainWindow):
         self.problems.count_changed.connect(self._problem_count)
         self.outline.activated_offset.connect(self.docs.go_to)
         self.examples.open_example.connect(self.docs.open_example)
+        self.knots.open_editor_requested.connect(self.docs.open_knot_script)
+        self.knots.saved.connect(self.docs.open_file)
+        self.knots.message.connect(self.show_message)
         self.inspector.go_to_source.connect(self.docs.go_to)
         self.queue_panel.add_requested.connect(self.render_actions.queue_render)
         self.files.open_path.connect(self.open_any)

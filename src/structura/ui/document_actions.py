@@ -155,6 +155,20 @@ class DocumentActions(QObject):
         self.w.tabs.setTabText(self.w.tabs.indexOf(tab), tab.title)
         return tab
 
+    @Slot(str, str)
+    def open_knot_script(self, text: str, suggested: str) -> None:
+        """Knots panel ▸ Open in Editor: the composed knot script as a new unsaved tab.
+
+        Args:
+            text: The '#version 2' script the panel composed.
+            suggested: The file name Save As offers.
+        """
+        tab = self.w.tabs.new_document(text)
+        tab.suggested_name = suggested
+        tab.retitle()
+        self.w.tabs.setTabText(self.w.tabs.indexOf(tab), tab.title)
+        self.w.editor_area.setCurrentWidget(self.w.tabs)
+
     def save_as(self, tab: EditorTab | None = None) -> bool:
         """File ▸ Save As: asks for a file and writes the tab there.
 

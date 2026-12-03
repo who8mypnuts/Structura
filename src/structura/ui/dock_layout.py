@@ -53,6 +53,7 @@ class Panel:
 PANELS = (
     Panel("Files", "folder", "Ctrl+Shift+E"),
     Panel("Examples", "book", "Ctrl+Shift+X"),
+    Panel("Knots", "knot", "Ctrl+Shift+T"),
     Panel("Outline", "list", "Ctrl+Shift+O"),
     Panel("Parameters", "sliders", "Ctrl+Shift+A"),
     Panel("Camera", "camera", "Ctrl+Shift+K"),

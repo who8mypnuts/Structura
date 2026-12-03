@@ -8,6 +8,18 @@
       <translation>3MF (Farb-3D-Druck)…</translation>
     </message>
     <message>
+      <source>A copy Structure Synth 1.5 opens (v2 features flattened or dropped; notes in the Console)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>A script in EisenScript v2: materials, lights, environment and render blocks</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>A script that uses the Python API (import structura as st); output in the Console</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>A second view of the script beside the first</source>
       <translation>Eine zweite Ansicht des Skripts neben der ersten</translation>
     </message>
@@ -36,6 +48,10 @@
       <translation>Hinten</translation>
     </message>
     <message>
+      <source>Blender</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Blender script (.py + .npz)…</source>
       <translation>Blender-Skript (.py + .npz)…</translation>
     </message>
@@ -60,6 +76,10 @@
       <translation>Erzeugen (F5)</translation>
     </message>
     <message>
+      <source>Build Limits…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Build Stats</source>
       <translation>Build-Statistik</translation>
     </message>
@@ -72,12 +92,24 @@
       <translation>Kamera</translation>
     </message>
     <message>
+      <source>Camera Path from Saved Views…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Cancel Build</source>
       <translation>Erzeugen abbrechen</translation>
     </message>
     <message>
+      <source>Check Mesh…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Choose Theme…</source>
       <translation>Design wählen…</translation>
+    </message>
+    <message>
+      <source>Choose the quality, where the image goes and the report beside it; saved when finished</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Close Tab</source>
@@ -100,6 +132,10 @@
       <translation>Konsole</translation>
     </message>
     <message>
+      <source>Constrain orbiting and panning to one axis (Ctrl while dragging does it for one drag)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Convert to EisenScript v2</source>
       <translation>In EisenScript v2 umwandeln</translation>
     </message>
@@ -116,12 +152,32 @@
       <translation>Kamera ins Skript übernehmen</translation>
     </message>
     <message>
+      <source>Copy Report as Markdown</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Cut</source>
       <translation>Ausschneiden</translation>
     </message>
     <message>
       <source>Cut (Ctrl+X)</source>
       <translation>Ausschneiden (Strg+X)</translation>
+    </message>
+    <message>
+      <source>Denoise</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Denoise the finished render (Open Image Denoise, else À-Trous)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Drag over the rendered image to render that part again (or Shift+drag any time)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Earlier versions of every script you saved (the last 20 of each)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Edit Theme…</source>
@@ -156,8 +212,16 @@
       <translation>Die Struktur exportieren: Ordner, Dateiname und Format wählen</translation>
     </message>
     <message>
+      <source>Extract a rule, inline a rule, add or drop '1 *'</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Files</source>
       <translation>Dateien</translation>
+    </message>
+    <message>
+      <source>Final Render…</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Find References</source>
@@ -178,6 +242,10 @@
     <message>
       <source>Flat colours with dark edges</source>
       <translation>Flache Farben mit dunklen Kanten</translation>
+    </message>
+    <message>
+      <source>Focus Planes (depth of field)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Fold</source>
@@ -208,6 +276,10 @@
       <translation>Die Struktur einpassen</translation>
     </message>
     <message>
+      <source>Free</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Front</source>
       <translation>Vorne</translation>
     </message>
@@ -232,12 +304,24 @@
       <translation>Verlauf</translation>
     </message>
     <message>
+      <source>Horizontal Only</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>How the picked object was made: its chain of rule calls</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Indentation guides</source>
       <translation>Einrückungslinien</translation>
     </message>
     <message>
       <source>Inspector</source>
       <translation>Inspektor</translation>
+    </message>
+    <message>
+      <source>Is the structure a watertight, manifold mesh? (MeshLab's measures: holes, parts, volume)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Isometric</source>
@@ -252,12 +336,20 @@
       <translation>Kamera-Schlüsselbild</translation>
     </message>
     <message>
+      <source>Key a smooth camera path through the Camera panel's saved views</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Key the viewport camera at the current frame</source>
       <translation>Die Ansichtskamera im aktuellen Bild als Schlüsselbild setzen</translation>
     </message>
     <message>
       <source>Keyboard Shortcuts…</source>
       <translation>Tastenkürzel…</translation>
+    </message>
+    <message>
+      <source>Knots</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Language Reference</source>
@@ -270,6 +362,10 @@
     <message>
       <source>Lights</source>
       <translation>Lichter</translation>
+    </message>
+    <message>
+      <source>Lit, with ambient occlusion and shadows</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Live Build</source>
@@ -296,6 +392,10 @@
       <translation>Materialien</translation>
     </message>
     <message>
+      <source>MeshLab project (.mlp + PLY layers)…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Migrate a Structure Synth 1.5 script; it builds the same (notes in the console)</source>
       <translation>Ein Structure-Synth-1.5-Skript umwandeln; es erzeugt dasselbe (Hinweise in der Konsole)</translation>
     </message>
@@ -310,6 +410,10 @@
     <message>
       <source>New Script</source>
       <translation>Neues Skript</translation>
+    </message>
+    <message>
+      <source>New v2 Script</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Next Frame</source>
@@ -328,8 +432,20 @@
       <translation>Objektzahlen</translation>
     </message>
     <message>
+      <source>Object, time and memory limits for every build</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>One neutral material, for the shapes alone</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Only the image, full screen (Esc returns)</source>
       <translation>Nur das Bild, im Vollbild (Esc kehrt zurück)</translation>
+    </message>
+    <message>
+      <source>Open Backups Folder</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Open from Render…</source>
@@ -342,6 +458,10 @@
     <message>
       <source>Open…</source>
       <translation>Öffnen…</translation>
+    </message>
+    <message>
+      <source>Orbit the current view in a seamless loop: keys the timeline, then renders the animation</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Outline</source>
@@ -416,6 +536,10 @@
       <translation>Schnell öffnen…</translation>
     </message>
     <message>
+      <source>Quick Start</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Quit</source>
       <translation>Beenden</translation>
     </message>
@@ -448,6 +572,10 @@
       <translation>Wiederholen (Strg+Umschalt+Z)</translation>
     </message>
     <message>
+      <source>Refactor…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Reload from disk, discarding unsaved edits</source>
       <translation>Von der Festplatte neu laden, ungespeicherte Änderungen verwerfen</translation>
     </message>
@@ -460,12 +588,20 @@
       <translation>Rendern</translation>
     </message>
     <message>
+      <source>Render (Legacy Look)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Render Animation…</source>
       <translation>Animation rendern…</translation>
     </message>
     <message>
       <source>Render Queue</source>
       <translation>Render-Warteschlange</translation>
+    </message>
+    <message>
+      <source>Render Region</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Render Settings</source>
@@ -504,6 +640,10 @@
       <translation>Layout zurücksetzen</translation>
     </message>
     <message>
+      <source>Restore Declined Recovery</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Revert File</source>
       <translation>Datei zurücksetzen</translation>
     </message>
@@ -514,6 +654,10 @@
     <message>
       <source>Run JavaScript</source>
       <translation>JavaScript ausführen</translation>
+    </message>
+    <message>
+      <source>Run Python Script…</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Run this '#javascript' script (Builder API); files go next to the script</source>
@@ -544,8 +688,12 @@
       <translation>Bild speichern…</translation>
     </message>
     <message>
-      <source>Save the rendered image (PNG, EXR with AOVs, JPEG, …)</source>
-      <translation>Das gerenderte Bild speichern (PNG, EXR mit AOVs, JPEG, …)</translation>
+      <source>Save as Legacy .es…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Save the rendered image (PNG, EXR with AOVs, JPEG, …) and a report beside it</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Save the script with its seed, parameters, camera and render settings (.structura)</source>
@@ -584,6 +732,10 @@
       <translation>Alles zeigen</translation>
     </message>
     <message>
+      <source>Show Ancestry</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Show the objects hidden by Isolate Selection (Inspector)</source>
       <translation>Die mit 'Auswahl isolieren' ausgeblendeten Objekte zeigen (Inspektor)</translation>
     </message>
@@ -616,8 +768,24 @@
       <translation>Erzeugung oder Skript anhalten</translation>
     </message>
     <message>
+      <source>Structura</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Structure Synth</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Structure Synth's headlight look</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Sunflow scene (.sc)…</source>
       <translation>Sunflow-Szene (.sc)…</translation>
+    </message>
+    <message>
+      <source>System Report…</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Tag</source>
@@ -630,6 +798,22 @@
     <message>
       <source>The EisenScript reference at the symbol under the cursor</source>
       <translation>Die EisenScript-Referenz zum Symbol unter dem Cursor</translation>
+    </message>
+    <message>
+      <source>The classic integrator: Structure Synth 1.5's raytracer look</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The last render's report on the clipboard, ready for a forum post or a bug report</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The mouse layout of the viewport (Preferences ▸ Viewport)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The scripts of a crashed session whose recovery you declined</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Timeline</source>
@@ -652,6 +836,10 @@
       <translation>Oben</translation>
     </message>
     <message>
+      <source>Turntable…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>USD (instanced)…</source>
       <translation>USD (instanziert)…</translation>
     </message>
@@ -672,6 +860,10 @@
       <translation>Alles ausklappen</translation>
     </message>
     <message>
+      <source>User Guide</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>VRML97 (.wrl)…</source>
       <translation>VRML97 (.wrl)…</translation>
     </message>
@@ -680,8 +872,24 @@
       <translation>Variationen</translation>
     </message>
     <message>
+      <source>Vertical Only</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Vim keybindings</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Wavefront OBJ…</source>
       <translation>Wavefront OBJ…</translation>
+    </message>
+    <message>
+      <source>What Structura sees of this computer (for bug reports)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>What's New</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Word wrap</source>
@@ -735,6 +943,10 @@
       <translation>Färben nach</translation>
     </message>
     <message>
+      <source>Controls</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Edit</source>
       <translation>Bearbeiten</translation>
     </message>
@@ -767,6 +979,10 @@
       <translation>Zuletzt geöffnet</translation>
     </message>
     <message>
+      <source>Orbit Lock</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Overlays</source>
       <translation>Einblendungen</translation>
     </message>
@@ -783,8 +999,16 @@
       <translation>Präprozessor</translation>
     </message>
     <message>
+      <source>Primitives</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Raytracer</source>
       <translation>Raytracer</translation>
+    </message>
+    <message>
+      <source>Recover</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Render</source>
@@ -854,6 +1078,10 @@
       <translation>Inspektor</translation>
     </message>
     <message>
+      <source>Knots</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Lights</source>
       <translation>Lichter</translation>
     </message>
@@ -897,12 +1125,36 @@
   <context>
     <name>Structura</name>
     <message>
+      <source>$FILE is the exported file; %NAME% / $NAME are environment variables. You are asked before it runs.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>'structura doctor' prints the same check, with the devices.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>(current options)</source>
       <translation>(aktuelle Optionen)</translation>
     </message>
     <message>
+      <source>(no description)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>A build that reaches a limit stops there and shows what it has built so far.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>A/B</source>
       <translation>A/B</translation>
+    </message>
+    <message>
+      <source>Absorption colour</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Absorption colour: what white light becomes inside glass after the distance</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Add Current View…</source>
@@ -917,24 +1169,60 @@
       <translation>Den 'material'-Block dieses Tags hinzufügen oder aktualisieren (EisenScript v2)</translation>
     </message>
     <message>
+      <source>Add to Queue</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Advanced lens</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>All messages</source>
       <translation>Alle Meldungen</translation>
     </message>
     <message>
-      <source>Aperture</source>
-      <translation>Blende</translation>
+      <source>An STL export with the 'print-ready' clean-up, or 'Watertight union', repairs most problems.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Anamorphic</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Anamorphic ratio</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Ancestry</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Animation {percent} %</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Aperture blades</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Aperture radius</source>
       <translation>Blendenradius</translation>
     </message>
     <message>
+      <source>Appearance</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Area (rectangle)</source>
       <translation>Fläche (Rechteck)</translation>
     </message>
     <message>
-      <source>Auto (target distance)</source>
-      <translation>Automatisch (Zielabstand)</translation>
+      <source>Autosave the script with its seed and camera (.es next to the file)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Back</source>
@@ -949,6 +1237,18 @@
       <translation>Grundfarbe</translation>
     </message>
     <message>
+      <source>Blade rotation</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Blades</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Bokeh bias</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Bottom</source>
       <translation>Unten</translation>
     </message>
@@ -961,16 +1261,36 @@
       <translation>Durchsuchen…</translation>
     </message>
     <message>
-      <source>Build the script first (F5), then queue a render.</source>
-      <translation>Zuerst das Skript erzeugen (F5), dann ein Rendering einreihen.</translation>
+      <source>Build Limits</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Build failed: {error}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Build the script first (F5), then {then}.</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Build the script first (F5).</source>
       <translation>Zuerst das Skript erzeugen (F5).</translation>
     </message>
     <message>
+      <source>Building a preview…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>CPU rendering: {cores} cores (no GPU compute)</source>
       <translation>CPU-Rendering: {cores} Kerne (keine GPU-Berechnung)</translation>
+    </message>
+    <message>
+      <source>Camera Path</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Camera path keyed through {count} saved views</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Camera written to the script</source>
@@ -993,8 +1313,24 @@
       <translation>Ändern…</translation>
     </message>
     <message>
+      <source>Check Mesh</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Check Mesh failed: {error}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Checking the mesh with MeshLab…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Clear</source>
       <translation>Leeren</translation>
+    </message>
+    <message>
+      <source>Clear Caches</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Clear Finished</source>
@@ -1009,12 +1345,44 @@
       <translation>Ein Objekt im Ansichtsfenster anklicken</translation>
     </message>
     <message>
+      <source>Click an object in the viewport first, then focus on it.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Close</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Close Others</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Close Saved</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Close to the Right</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Collecting… (structura doctor)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Colour</source>
       <translation>Farbe</translation>
     </message>
     <message>
+      <source>Compiled kernels, CUDA binaries and example thumbnails; rebuilt when next needed</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Completions</source>
       <translation>Vervollständigungen</translation>
+    </message>
+    <message>
+      <source>Components and beads (one 'component' and 'bead x y z' per line)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Compute device</source>
@@ -1033,6 +1401,14 @@
       <translation>Kopieren</translation>
     </message>
     <message>
+      <source>Copy Path</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Copy Report</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Copy to Script</source>
       <translation>Ins Skript übernehmen</translation>
     </message>
@@ -1041,8 +1417,20 @@
       <translation>{program} konnte nicht gestartet werden: {error}</translation>
     </message>
     <message>
+      <source>Could not show the image with these settings: {error}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Create</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Current frame</source>
       <translation>Aktuelles Bild</translation>
+    </message>
+    <message>
+      <source>Deep (f/22) … shallow (f/1.2)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Delete</source>
@@ -1061,12 +1449,56 @@
       <translation>Nach dem Rendern entrauschen (auto: OIDN, sonst À-Trous)</translation>
     </message>
     <message>
+      <source>Depth of field</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Depth of field amount</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Destination</source>
       <translation>Ziel</translation>
     </message>
     <message>
+      <source>Details</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Direction</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Dismiss</source>
       <translation>Schließen</translation>
+    </message>
+    <message>
+      <source>Distance at the end</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Drag over the image: that region renders again.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Duration</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Ease in and out (stops at the end instead of looping)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Editor</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Edits are used once saved as your own template.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>EisenScript (*.es)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>EisenScript v1: the sun and sky are set in Render Settings</source>
@@ -1079,6 +1511,18 @@
     <message>
       <source>Errors only</source>
       <translation>Nur Fehler</translation>
+    </message>
+    <message>
+      <source>Estimated size</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Every build shows the script's own camera (set lines or camera block)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Every panel back where it started (on OK)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Example group</source>
@@ -1121,8 +1565,8 @@
       <translation>Bildwinkel</translation>
     </message>
     <message>
-      <source>Field of view °</source>
-      <translation>Bildwinkel °</translation>
+      <source>File Exists</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>File name</source>
@@ -1145,6 +1589,10 @@
       <translation>Protokoll filtern</translation>
     </message>
     <message>
+      <source>Final Render</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Find</source>
       <translation>Suchen</translation>
     </message>
@@ -1161,12 +1609,40 @@
       <translation>Erstes Bild</translation>
     </message>
     <message>
+      <source>Fisheye field</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Fisheye mapping</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Fix the knot block before saving</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Focal length</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Focus</source>
       <translation>Fokus</translation>
     </message>
     <message>
       <source>Focus distance</source>
       <translation>Fokusabstand</translation>
+    </message>
+    <message>
+      <source>Focus on the object selected in the viewport</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Focus tilt</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Frame</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Frame files</source>
@@ -1177,8 +1653,16 @@
       <translation>Die Struktur von dieser Seite einpassen</translation>
     </message>
     <message>
+      <source>Frame: the viewport's shape, the script's size, a ratio, or an exact size (the viewport shows it)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Frames</source>
       <translation>Bilder</translation>
+    </message>
+    <message>
+      <source>Frames from one saved view to the next:</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Frames per second</source>
@@ -1193,6 +1677,10 @@
       <translation>GPU-Rendering: {device} ✓</translation>
     </message>
     <message>
+      <source>General</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Generation</source>
       <translation>Generation</translation>
     </message>
@@ -1205,8 +1693,28 @@
       <translation>Grammatikbasierte 3D-Strukturen</translation>
     </message>
     <message>
+      <source>Height</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Help page</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Hide everything else in the viewport (renders and exports are not affected)</source>
       <translation>Alles andere im Ansichtsfenster ausblenden (Renderings und Exporte bleiben unberührt)</translation>
+    </message>
+    <message>
+      <source>How big the structure is in the real world: sets the scale the f-stop uses</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Image</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Image file</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Insert Colour</source>
@@ -1221,6 +1729,10 @@
       <translation>Integrator</translation>
     </message>
     <message>
+      <source>Internal Error</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Iso</source>
       <translation>Iso</translation>
     </message>
@@ -1229,8 +1741,16 @@
       <translation>Auswahl isolieren</translation>
     </message>
     <message>
+      <source>It can run any program. Run it?</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Job</source>
       <translation>Aufgabe</translation>
+    </message>
+    <message>
+      <source>Keep the edited template under a new name; it joins the template list</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Keep the script, seed, parameters and camera as they are now (Ctrl+Alt+H)</source>
@@ -1253,6 +1773,22 @@
       <translation>Schlüsselbilder</translation>
     </message>
     <message>
+      <source>Knot block</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Knot name</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Knot preview</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Knots</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Lane</source>
       <translation>Spur</translation>
     </message>
@@ -1269,40 +1805,112 @@
       <translation>Links</translation>
     </message>
     <message>
+      <source>Left click in the viewport to continue, right click to stop.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Legacy Look</source>
       <translation>Klassischer Look</translation>
+    </message>
+    <message>
+      <source>Lens</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Lens preset</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Lens shift</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Light '{name}' added to the script</source>
       <translation>Licht '{name}' zum Skript hinzugefügt</translation>
     </message>
     <message>
+      <source>Light properties</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Light rig</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Light the structure with a complete set-up: lights and environment, sized to it (applying another rig replaces the rig's lights; your own lights stay)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Lighting Rig</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Lighting rig '{name}' applied (Undo reverts it)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Lights</source>
       <translation>Lichter</translation>
     </message>
     <message>
-      <source>Lights are EisenScript v2 blocks. Convert this script to v2 first? It builds the same.</source>
-      <translation>Lichter sind EisenScript-v2-Blöcke. Das Skript zuerst nach v2 umwandeln? Es erzeugt dasselbe.</translation>
+      <source>Lights are</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Load a Knot Script</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Load…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Lock to script</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Log</source>
       <translation>Protokoll</translation>
     </message>
     <message>
+      <source>Look</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Look: bloom, vignette and colour grading (applies live; a script's render block can declare one)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Looking for a render device…</source>
       <translation>Suche ein Render-Gerät…</translation>
+    </message>
+    <message>
+      <source>Mapping</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Matches</source>
       <translation>Treffer</translation>
     </message>
     <message>
+      <source>Material</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Material '{name}' written to the script</source>
       <translation>Material '{name}' ins Skript geschrieben</translation>
     </message>
     <message>
-      <source>Material blocks are EisenScript v2. Convert this script to v2 first? It builds the same.</source>
-      <translation>Material-Blöcke sind EisenScript v2. Das Skript zuerst nach v2 umwandeln? Es erzeugt dasselbe.</translation>
+      <source>Material blocks are</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Material preset</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Materials</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Modern Path Tracer</source>
@@ -1311,6 +1919,10 @@
     <message>
       <source>Name</source>
       <translation>Name</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>New Script</source>
@@ -1329,6 +1941,14 @@
       <translation>Neue Varianten</translation>
     </message>
     <message>
+      <source>No depth of field in this projection</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>No knot block found in the script</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>No parameters. Declare one with  #define NAME 1 (float:0-2)</source>
       <translation>Keine Parameter. Deklarieren Sie einen mit  #define NAME 1 (float:0-2)</translation>
     </message>
@@ -1337,8 +1957,16 @@
       <translation>Noch keine zuletzt geöffneten Dateien.</translation>
     </message>
     <message>
+      <source>No report</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Not set: {names}</source>
       <translation>Nicht gesetzt: {names}</translation>
+    </message>
+    <message>
+      <source>Nothing to render yet: build the script first (F5).</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Object</source>
@@ -1347,6 +1975,10 @@
     <message>
       <source>Objects per generation (left: the first generation)</source>
       <translation>Objekte je Generation (links: die erste Generation)</translation>
+    </message>
+    <message>
+      <source>On Selection</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Open</source>
@@ -1361,20 +1993,52 @@
       <translation>Ordner öffnen…</translation>
     </message>
     <message>
+      <source>Open Script</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Open in Editor</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Open in {app}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Open scripts</source>
       <translation>Offene Skripte</translation>
     </message>
     <message>
-      <source>OpenGL 3.3 is not available, so the viewport draws with the render kernels ({mode}). 'structura doctor' shows why; the troubleshooting guide lists fixes.</source>
-      <translation>OpenGL 3.3 ist nicht verfügbar, daher zeichnet das Ansichtsfenster mit den Render-Kernels ({mode}). 'structura doctor' zeigt den Grund; die Fehlerbehebung nennt Lösungen.</translation>
+      <source>OpenGL check</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Open…</source>
       <translation>Öffnen…</translation>
     </message>
     <message>
+      <source>Options</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Ortho height</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Orthographic height</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Output</source>
       <translation>Ausgabe</translation>
+    </message>
+    <message>
+      <source>Output preview</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Overwrite {path}?</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Panels</source>
@@ -1385,12 +2049,24 @@
       <translation>Parameter</translation>
     </message>
     <message>
+      <source>Paths</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Pick Colour</source>
       <translation>Farbe wählen</translation>
     </message>
     <message>
       <source>Pick Colour…</source>
       <translation>Farbe wählen…</translation>
+    </message>
+    <message>
+      <source>Pick an object in the viewport first.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Pinhole: everything is sharp</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Point</source>
@@ -1401,8 +2077,16 @@
       <translation>Position</translation>
     </message>
     <message>
+      <source>Preference sections</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Preferences</source>
       <translation>Einstellungen</translation>
+    </message>
+    <message>
+      <source>Preparing…</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Preset</source>
@@ -1417,8 +2101,28 @@
       <translation>F9 drücken, um die aktuelle Ansicht zu rendern</translation>
     </message>
     <message>
+      <source>Preview</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Progress</source>
       <translation>Fortschritt</translation>
+    </message>
+    <message>
+      <source>Projection</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Python scripts (*.py)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Qt platform: {platform}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Quality</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Queue Render As</source>
@@ -1427,6 +2131,14 @@
     <message>
       <source>Queued renders</source>
       <translation>Eingereihte Renderings</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Rebuild first: the script changed since this build</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Recent</source>
@@ -1457,6 +2169,18 @@
       <translation>Animation rendern…</translation>
     </message>
     <message>
+      <source>Render Only</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Render first (F9), then copy its report.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Render first (F9), then pick a region to render again.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Render first (F9), then save a report.</source>
       <translation>Zuerst rendern (F9), dann einen Bericht speichern.</translation>
     </message>
@@ -1473,16 +2197,44 @@
       <translation>Render-Vorgabe: Samples, Bildgröße, Rauschschwelle und Entrauschen</translation>
     </message>
     <message>
+      <source>Render the animation now</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Render without saving; use Save… afterwards</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Rendered image</source>
       <translation>Gerendertes Bild</translation>
+    </message>
+    <message>
+      <source>Rendering</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Rendering {percent} %</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Rendering: {text}</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Renders use the {name} integrator</source>
       <translation>Renderings verwenden den Integrator {name}</translation>
     </message>
     <message>
+      <source>Replace File</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Replace with</source>
       <translation>Ersetzen durch</translation>
+    </message>
+    <message>
+      <source>Report</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Report saved: {name}</source>
@@ -1491,6 +2243,10 @@
     <message>
       <source>Report…</source>
       <translation>Bericht…</translation>
+    </message>
+    <message>
+      <source>Reset Window Layout</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Reset to script</source>
@@ -1505,8 +2261,16 @@
       <translation>Momentaufnahme von {time} wiederhergestellt</translation>
     </message>
     <message>
+      <source>Restored {count} script(s) from the declined recovery</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Resume</source>
       <translation>Fortsetzen</translation>
+    </message>
+    <message>
+      <source>Reveal in Folder</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Right</source>
@@ -1523,6 +2287,18 @@
     <message>
       <source>Run After Export</source>
       <translation>Nach dem Export ausführen</translation>
+    </message>
+    <message>
+      <source>Run Python Script</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Run a Program</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Run after export</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Same Call Site</source>
@@ -1545,6 +2321,22 @@
       <translation>Samples pro Pixel</translation>
     </message>
     <message>
+      <source>Samples, image size, noise threshold and denoising of the final render</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Save</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Save As…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Save Knot Script</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Save Preset</source>
       <translation>Vorgabe speichern</translation>
     </message>
@@ -1565,6 +2357,10 @@
       <translation>Skript speichern</translation>
     </message>
     <message>
+      <source>Save Template</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Save View</source>
       <translation>Ansicht speichern</translation>
     </message>
@@ -1577,8 +2373,32 @@
       <translation>Einen ausführlichen Bericht des Renderings speichern: PDF, HTML, Markdown, Text, JSON, CSV</translation>
     </message>
     <message>
+      <source>Save as Legacy .es</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Save as My Template…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Save as Script…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Save the image, with a report beside it (PDF, HTML, Markdown or text)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Save to</source>
       <translation>Speichern unter</translation>
+    </message>
+    <message>
+      <source>Save two views or more in the Camera panel first.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Saved a Structure Synth 1.5 copy</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Saved views</source>
@@ -1601,8 +2421,16 @@
       <translation>Skripteditor</translation>
     </message>
     <message>
+      <source>Scripts can run any program. Run it?</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Search examples</source>
       <translation>Beispiele durchsuchen</translation>
+    </message>
+    <message>
+      <source>Search knots</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Search results</source>
@@ -1617,12 +2445,40 @@
       <translation>Seeds</translation>
     </message>
     <message>
+      <source>Select a light to edit it; the light block in the script is updated.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Sensor</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Sensor size (mm)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Set the height</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Shallow</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Shift (x, y)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Show</source>
       <translation>Zeigen</translation>
     </message>
     <message>
       <source>Show All</source>
       <translation>Alles zeigen</translation>
+    </message>
+    <message>
+      <source>Show Ancestry</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Show in File Manager</source>
@@ -1635,6 +2491,10 @@
     <message>
       <source>Shown channel: the image or one of its AOVs</source>
       <translation>Angezeigter Kanal: das Bild oder eine seiner AOVs</translation>
+    </message>
+    <message>
+      <source>Sidebar</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Size</source>
@@ -1673,8 +2533,28 @@
       <translation>Anhalten</translation>
     </message>
     <message>
+      <source>Structura Help</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Structura hit an internal error ({summary}). Your scripts are saved in the recovery snapshot; you can keep working.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Structure size</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Sun</source>
       <translation>Sonne</translation>
+    </message>
+    <message>
+      <source>System Report</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>System report</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Tag</source>
@@ -1693,24 +2573,88 @@
       <translation>Ziel</translation>
     </message>
     <message>
-      <source>Templates can run any program. Run it?</source>
-      <translation>Vorlagen können beliebige Programme starten. Ausführen?</translation>
+      <source>Target: the point looked at · Manual: the distance below (Alt+click in the viewport) · Hyperfocal: sharp from half that distance to infinity</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Template</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Template export pages</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Template name</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Template text</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The OpenGL viewport is forced from the next start (Preferences ▸ Viewport).</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The camera orbits the current view's target. The timeline's camera path is replaced; its range becomes one seamless loop.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The camera's distance at the end, as a share of the start (focus on the target follows it)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The error report is on the clipboard</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The layout is reset when you press OK.</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>The linear value of the pixel under the cursor; Shift+drag re-renders a region</source>
       <translation>Der lineare Wert des Pixels unter dem Cursor; Umschalt+Ziehen rendert einen Bereich neu</translation>
     </message>
     <message>
-      <source>The template '{name}' runs a program on the exported file:</source>
-      <translation>Die Vorlage '{name}' startet ein Programm mit der exportierten Datei:</translation>
+      <source>The mesh is {verdict}.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The render report is on the clipboard (Markdown)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The rules that made this object (re-runs the build in trace mode)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The script wants to run:</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The start-up check found no desktop OpenGL 3.3 context, so the viewport draws with the render kernels ({mode}). Details shows what was tried; 'Use OpenGL anyway' forces the OpenGL viewport on the next start (Preferences ▸ Viewport ▸ Viewport engine).</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>The template '{name}'</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Theme</source>
       <translation>Design</translation>
     </message>
     <message>
+      <source>There is no declined recovery snapshot.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>This Structure Synth script has raytracer settings. Render it with the classic look of Structure Synth's raytracer, or with the modern path tracer?</source>
       <translation>Dieses Structure-Synth-Skript hat Raytracer-Einstellungen. Im klassischen Look des Structure-Synth-Raytracers rendern oder mit dem modernen Path Tracer?</translation>
+    </message>
+    <message>
+      <source>Tilt (x, y)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Time</source>
@@ -1721,12 +2665,40 @@
       <translation>Oben</translation>
     </message>
     <message>
+      <source>Tracing…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Turns</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Turntable</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Turntable keyed: {frames} frames</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Units per metre</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Up</source>
       <translation>Oben-Vektor</translation>
     </message>
     <message>
+      <source>Use OpenGL anyway</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Use the structure's colours</source>
       <translation>Die Farben der Struktur verwenden</translation>
+    </message>
+    <message>
+      <source>Use the structure's transparency (alpha)</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>Uses</source>
@@ -1765,6 +2737,10 @@
       <translation>Ansichten</translation>
     </message>
     <message>
+      <source>Vim command line</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Warnings and errors</source>
       <translation>Warnungen und Fehler</translation>
     </message>
@@ -1777,6 +2753,10 @@
       <translation>Willkommen</translation>
     </message>
     <message>
+      <source>Width</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Workspace</source>
       <translation>Arbeitsbereich</translation>
     </message>
@@ -1785,12 +2765,12 @@
       <translation>Arbeitsbereich (Strg+1 … Strg+4)</translation>
     </message>
     <message>
-      <source>Write Material</source>
-      <translation>Material schreiben</translation>
+      <source>World units per metre</source>
+      <translation type="unfinished" />
     </message>
     <message>
-      <source>Write a PDF report with each render</source>
-      <translation>Zu jedem Rendering einen PDF-Bericht schreiben</translation>
+      <source>Write Material</source>
+      <translation>Material schreiben</translation>
     </message>
     <message>
       <source>Write this camera into the script (v1: 'set' lines; v2: a camera block)</source>
@@ -1801,12 +2781,24 @@
       <translation>Ins Skript schreiben</translation>
     </message>
     <message>
+      <source>Written beside the image: {name}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>branches were culled by 'set maxsize' / 'set minsize'</source>
       <translation>Zweige wurden durch 'set maxsize' / 'set minsize' entfernt</translation>
     </message>
     <message>
+      <source>called at line {line}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>cancelled</source>
       <translation>abgebrochen</translation>
+    </message>
+    <message>
+      <source>check the mesh</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>declared</source>
@@ -1821,8 +2813,28 @@
       <translation>fertig</translation>
     </message>
     <message>
+      <source>estimating…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>every rule terminated on its own</source>
       <translation>jede Regel endete von selbst</translation>
+    </message>
+    <message>
+      <source>export</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>exporting</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>f-stop</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>f/{f:.2g} · focus {d:.3g} · sharp from {near:.3g} to {far}</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>failed</source>
@@ -1833,8 +2845,24 @@
       <translation>beendet</translation>
     </message>
     <message>
+      <source>generating…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>line {line}</source>
       <translation>Zeile {line}</translation>
+    </message>
+    <message>
+      <source>make a turntable</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>not watertight (see below)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>optional: a program to run on the file, e.g. python clean.py "$FILE"</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>preset</source>
@@ -1843,6 +2871,10 @@
     <message>
       <source>queued</source>
       <translation>wartet</translation>
+    </message>
+    <message>
+      <source>render its animation</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>rendering</source>
@@ -1865,8 +2897,32 @@
       <translation>die Objektgrenze ('set maxobjects') wurde erreicht</translation>
     </message>
     <message>
+      <source>this export</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>top level</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>variation …</source>
       <translation>Variante …</translation>
+    </message>
+    <message>
+      <source>watertight: ready to print</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>{app} was not found: set its path in Preferences ▸ Paths.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>{components} component(s) · {rows} object(s)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>{count} cache folders removed; kernels compile again on the next start.</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>{count} objects selected</source>
@@ -1877,8 +2933,24 @@
       <translation>{name} gibt es bereits.</translation>
     </message>
     <message>
+      <source>{name} exists. Replace it?</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>{name} finished (exit code {code})</source>
       <translation>{name} beendet (Exit-Code {code})</translation>
+    </message>
+    <message>
+      <source>{name} is ready</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>{source} runs a program on the exported file:</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>{what} EisenScript v2 blocks. Convert this script to v2 first? It builds the same.</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <source>◆ Camera</source>

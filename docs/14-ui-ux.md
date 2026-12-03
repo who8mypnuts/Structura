@@ -35,10 +35,10 @@
 └──────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Left activity rail:** Files (project explorer), Outline, Examples, Parameters. Each is a collapsible dock.
+- **Left activity rail:** Files (project explorer), Examples, Knots, Outline, Parameters. Each is a collapsible dock.
 
 > **As built (M10):** the rail is a vertical icon tool bar at the window's left edge (`ui/dock_layout.py`). It
-> holds every side panel — Files, Examples, Outline, Parameters, Camera, Inspector, Materials, Lights,
+> holds every side panel — Files, Examples, Knots, Outline, Parameters, Camera, Inspector, Materials, Lights,
 > Variations, Render Settings — and shows **one at a time** at full size; the active icon collapses the side
 > bar. The "right sidebar" of property sheets was folded into the same rail: a second side bar would have
 > squeezed the editor and viewport on laptop screens. Bottom panels are tabs along the top of the panel; a
@@ -70,6 +70,7 @@
 | Files | Project tree, open editors, file operations; `.structura`, `.es`, includes, templates | ✅ (folder view, new/rename/delete, follows the script) |
 | Outline | Rules (ambiguous alternatives grouped, with weights and %), materials, params, v2 blocks; click to navigate; filter box | ✅ |
 | Examples | Gallery grid with **thumbnails** (generated once by the `preview` integrator and cached), search, tags (Tutorials, Classic, Community); double-click opens a copy | ✅ gallery with cached thumbnails, group filter; opens copies |
+| Knots | Curated knot gallery, a `knot NAME { … }` block editor with diagnostics, a live compute preview, material / look / light-rig pickers, and New / Random / Load… / Save as Script… / Open in Editor | ✅ Phase 3: gallery thumbnails, edit → rebuild → preview, ordinary v2 script output |
 | Parameters | `#define … (float/int)` and `#param` controls: sliders, spin boxes, colour buttons, toggles, enums; per-parameter keyframe toggle ([16](16-animation-scripting-cli.md)); reset-to-default | ✅ |
 | Inspector | Picked-object info ([08](08-viewport.md) §6): kind, tag, material, generation, size, source link, "Show ancestry", "Select all from rule/tag/generation", "Hide/isolate" | ✅ info, go to source, select same call site/tag/generation/kind, isolate / show all, Show Ancestry (M11) |
 | Materials | Tags found in the scene → material assignment; editor for principled parameters with a live preview swatch (`preview` render of a sphere+box); preset picker; "Write as v2 `material` block" | ✅ tags, presets, live swatch, writes v2 blocks |

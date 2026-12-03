@@ -69,6 +69,7 @@ def test_the_activity_rail_shows_one_side_panel_at_a_time(window: MainWindow) ->
     side = [
         "Files",
         "Examples",
+        "Knots",
         "Outline",
         "Parameters",
         "Camera",

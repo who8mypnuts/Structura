@@ -349,12 +349,14 @@ the repo’s own “build the primitive before the panel” instinct and keeps e
 
 ## 13. Next step
 
-Phases 0, 1 and 2 are implemented (2026-11-23 / 2026-12-01 / 2026-12-01). Phase 2 makes a knot authorable as
-EisenScript text: a `knot NAME { … }` block declares the beads and `knot[NAME]` draws them, so a knot is a real
-structure — it compiles, lints, completes, estimates, previews, renders and exports like any other script, and
-`core/scene/knot_script.py` writes a knot back out as such a script. The next concrete action is Phase 3 (the
-Knots dock panel: gallery, editor, live preview, materials, Save as Script…), which consumes
-`knot_script()`/`knot_block()` and the `knots()` library; the KnotPlot ASCII conversion remains an open item (§9).
+Phases 0, 1, 2 and 3 are implemented (2026-11-23 / 2026-12-01 / 2026-12-01 / 2026-12-02). Phase 3 adds the
+**Knots** dock panel (`ui/panels/knots.py` + `knot_gallery.py`): a curated-knot gallery with cached thumbnails, a
+`knot NAME { … }` block editor with diagnostics, a live compute preview in its own render document, material /
+look / light-rig pickers, and New / Random / Load… / Save as Script… / Open in Editor. The saved text is an
+ordinary `#version 2` script (`knot_script()`), so it opens, builds, renders and exports through the existing
+document machinery. The next concrete action is Phase 4 (library completion and polish: more curated knots,
+categories, search ranking, knot parameters and camera framing); the KnotPlot ASCII conversion remains an open
+item (§9).
 
 ---
 
@@ -480,3 +482,39 @@ Knots dock panel: gallery, editor, live preview, materials, Save as Script…), 
     unrelated (the .ts files lack ordinary UI strings; reverting the i18n files leaves the same three 'stale'
     lines) — Phase 2 adds no `tr()` string, its text lives in the catalogues. The Structure Synth 1.5 golden
     corpus is unchanged (943).
+- **2026-12-02** — **Phase 3 implemented** — the **Knots** dock panel: gallery, block editor, live preview and the
+  save-as-script flow. Additive: no change to v1/v2 semantics or the 1.5 golden corpus.
+  - **Placement** (`ui/dock_layout.py`, `ui/icons.py`): `Panel("Knots", "knot", "Ctrl+Shift+T")` joins the left
+    activity rail; `view.panel.knots` (View ▸ Panels, the rail button and the command palette) comes from the
+    existing `_panels` command generator. A new pretzel glyph joins `icons.PATHS`.
+  - **Gallery** (`ui/panels/knot_gallery.py`, new): the curated `knots()` as a two-column icon grid with search
+    and double-click/Enter to load; thumbnails are `render/thumbnail.py::script_thumbnail(text, TILE,
+    script_view=True)` rendered one compute-lane job at a time and cached on disk by the knot's script text
+    (the Examples pattern). `STRUCTURA_THUMBNAILS=off` / `STRUCTURA_PREVIEW=off` skip them.
+  - **Editor** (`ui/panels/knots.py`, new): a name field plus the block body (the lines between `knot NAME { … }`
+    braces) in the code font; every edit is debounced (`150 ms`) into `parse_knot()`, so diagnostics (E017/W115/
+    W117) appear under the editor and the last valid scene stays on screen when the text is broken.
+  - **Live preview**: a second `ComputeViewport` with its own render document (`doc="viewport-knots"`; the
+    constructor gained a `doc` argument, so it no longer shares `DOC` with the main viewport). The built scene is
+    framed with `core.scene.camera.framed`; with `STRUCTURA_PREVIEW=off` the scene is still built and exposed on
+    `panel.scene` for tests, but no render is requested. The panel only renders while it is visible.
+  - **Materials / looks / lights**: a preset combo writes a `material knot_material { … }` block and tags the call
+    `knot[NAME]::knot_material`; a look combo writes `render { look … }`; a light-rig combo applies
+    `light_rigs.apply_rig` sized from the knot's bead bounds. All three are the existing v2 blocks, so the saved
+    script renders and exports like any other structure.
+  - **Actions**: New (a small editable loop), Random (a curated knot), Load… (reads the first `knot NAME { … }`
+    block of a script), Save as Script… (composes the `#version 2` text, writes it, opens it) and Open in Editor
+    (an unsaved tab via `DocumentActions.open_knot_script`, with a suggested file name). The panel owns no
+    document state: the saved knot is ordinary EisenScript.
+  - **Tests** (`tests/ui/test_knots_panel.py`, new, 10 cases): panel/command/rail placement; gallery filter and
+    double-click; edit → rebuild → scene rows/beads/radius; per-component colour; diagnostics keep the last
+    scene; material/look/rig text builds a knot scene; Save as Script writes a building script and opens it;
+    Open in Editor opens an unsaved tab; New/Random/Load… . `tests/ui/test_layout.py` gained the rail entry.
+  - **Docs**: docs/14 §2/§3 list the panel and its contents; `tools/update_translations.py` regenerated the
+    catalogues (pseudo + the previously stale German .ts) and `--check` now passes.
+  - **Gates**: `ruff check` on the changed files, `ruff format --check` on the changed files, `mypy --strict`
+    (no new errors: the same 12 pre-existing UI errors), `lint-imports` (2 contracts), `tools/check_sizes.py`
+    (0), `tools/gen_reference.py --check` and `tools/update_translations.py --check` green. `tests/ui`:
+    269 passed (the 45 failures are the pre-existing theme screenshots, `test_sidebar.py`'s removed
+    `window.sidebar`, `test_i18n.py` before the catalogue regeneration and this machine's CUDA device label);
+    `tests/ui/test_knots_panel.py` and `test_layout.py` pass. The 1.5 golden corpus is unchanged (943).

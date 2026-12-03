@@ -42,9 +42,12 @@ class ComputeViewport(QWidget):
     view_requested = Signal(str)  # a keypad standard view (navigation.numpad_view)
     menu_requested = Signal(QPoint)  # a right-click without a drag: the viewport menu
 
-    def __init__(self, renders: RenderService, parent: QWidget | None = None, device: str = "auto") -> None:
+    def __init__(
+        self, renders: RenderService, parent: QWidget | None = None, device: str = "auto", doc: str = DOC
+    ) -> None:
         super().__init__(parent)
         self.renders = renders
+        self.doc = doc  # the render document: one per viewport, so two viewports never replace each other's image
         self.orbit = OrbitController()
         self.navigator = Navigator(self.orbit)
         self.scene: SceneIR | None = None
@@ -102,7 +105,9 @@ class ComputeViewport(QWidget):
         settings = self._settings(fast)
         camera = self.orbit.camera()
         self.display = settings.display if self.rendered else DISPLAY  # the script's exposure and look
-        self.renders.request(RenderRequest(DOC, self.scene, settings, self.device, camera=camera, display=self.display))
+        self.renders.request(
+            RenderRequest(self.doc, self.scene, settings, self.device, camera=camera, display=self.display)
+        )
 
     @Slot()
     def _refine(self) -> None:
@@ -111,7 +116,7 @@ class ComputeViewport(QWidget):
     @Slot(str, object)
     def _on_update(self, doc: str, update: object) -> None:
         """Shows a render pass of this viewport."""
-        if doc != DOC or not isinstance(update, RenderUpdate):
+        if doc != self.doc or not isinstance(update, RenderUpdate):
             return
         rgb = update.display if update.display is not None else self.display.apply(update.progress.image)
         rgb = np.ascontiguousarray(rgb)

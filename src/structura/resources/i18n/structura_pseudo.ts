@@ -348,6 +348,10 @@
       <translation>[Kéýböàrd Shörtçûts… ~~~~~]</translation>
     </message>
     <message>
+      <source>Knots</source>
+      <translation>[Kñöts ~]</translation>
+    </message>
+    <message>
       <source>Language Reference</source>
       <translation>[Làñgûàgé Référéñçé ~~~~~]</translation>
     </message>
@@ -1074,6 +1078,10 @@
       <translation>[Îñspéçtör ~~]</translation>
     </message>
     <message>
+      <source>Knots</source>
+      <translation>[Kñöts ~]</translation>
+    </message>
+    <message>
       <source>Lights</source>
       <translation>[Lîghts ~]</translation>
     </message>
@@ -1257,6 +1265,10 @@
       <translation>[Bûîld Lîmîts ~~~]</translation>
     </message>
     <message>
+      <source>Build failed: {error}</source>
+      <translation>[Bûîld fàîléd: {error} ~~~~~~]</translation>
+    </message>
+    <message>
       <source>Build the script first (F5), then {then}.</source>
       <translation>[Bûîld thé sçrîpt fîrst (F5), théñ {then}. ~~~~~~~~~~~~]</translation>
     </message>
@@ -1369,6 +1381,10 @@
       <translation>[Çömplétîöñs ~~~]</translation>
     </message>
     <message>
+      <source>Components and beads (one 'component' and 'bead x y z' per line)</source>
+      <translation>[Çömpöñéñts àñd béàds (öñé 'çömpöñéñt' àñd 'béàd x ý z' pér lîñé) ~~~~~~~~~~~~~~~~~~~]</translation>
+    </message>
+    <message>
       <source>Compute device</source>
       <translation>[Çömpûté dévîçé ~~~~]</translation>
     </message>
@@ -1479,6 +1495,10 @@
     <message>
       <source>Edits are used once saved as your own template.</source>
       <translation>[Édîts àré ûséd öñçé sàvéd às ýöûr öwñ témplàté. ~~~~~~~~~~~~~~]</translation>
+    </message>
+    <message>
+      <source>EisenScript (*.es)</source>
+      <translation>[ÉîséñSçrîpt (*.és) ~~~~~]</translation>
     </message>
     <message>
       <source>EisenScript v1: the sun and sky are set in Render Settings</source>
@@ -1595,6 +1615,10 @@
     <message>
       <source>Fisheye mapping</source>
       <translation>[Fîshéýé màppîñg ~~~~]</translation>
+    </message>
+    <message>
+      <source>Fix the knot block before saving</source>
+      <translation>[Fîx thé kñöt blöçk béföré sàvîñg ~~~~~~~~~]</translation>
     </message>
     <message>
       <source>Focal length</source>
@@ -1749,6 +1773,22 @@
       <translation>[Kéýfràmés ~~]</translation>
     </message>
     <message>
+      <source>Knot block</source>
+      <translation>[Kñöt blöçk ~~~]</translation>
+    </message>
+    <message>
+      <source>Knot name</source>
+      <translation>[Kñöt ñàmé ~~]</translation>
+    </message>
+    <message>
+      <source>Knot preview</source>
+      <translation>[Kñöt prévîéw ~~~]</translation>
+    </message>
+    <message>
+      <source>Knots</source>
+      <translation>[Kñöts ~]</translation>
+    </message>
+    <message>
       <source>Lane</source>
       <translation>[Làñé ~]</translation>
     </message>
@@ -1793,6 +1833,10 @@
       <translation>[Lîght pröpértîés ~~~~]</translation>
     </message>
     <message>
+      <source>Light rig</source>
+      <translation>[Lîght rîg ~~]</translation>
+    </message>
+    <message>
       <source>Light the structure with a complete set-up: lights and environment, sized to it (applying another rig replaces the rig's lights; your own lights stay)</source>
       <translation>[Lîght thé strûçtûré wîth à çömplété sét-ûp: lîghts àñd éñvîröñméñt, sîzéd tö ît (àpplýîñg àñöthér rîg réplàçés thé rîg's lîghts; ýöûr öwñ lîghts stàý) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]</translation>
     </message>
@@ -1811,6 +1855,14 @@
     <message>
       <source>Lights are</source>
       <translation>[Lîghts àré ~~~]</translation>
+    </message>
+    <message>
+      <source>Load a Knot Script</source>
+      <translation>[Löàd à Kñöt Sçrîpt ~~~~~]</translation>
+    </message>
+    <message>
+      <source>Load…</source>
+      <translation>[Löàd… ~]</translation>
     </message>
     <message>
       <source>Lock to script</source>
@@ -1841,12 +1893,20 @@
       <translation>[Màtçhés ~~]</translation>
     </message>
     <message>
+      <source>Material</source>
+      <translation>[Màtérîàl ~~]</translation>
+    </message>
+    <message>
       <source>Material '{name}' written to the script</source>
       <translation>[Màtérîàl '{name}' wrîttéñ tö thé sçrîpt ~~~~~~~~~~~]</translation>
     </message>
     <message>
       <source>Material blocks are</source>
       <translation>[Màtérîàl blöçks àré ~~~~~]</translation>
+    </message>
+    <message>
+      <source>Material preset</source>
+      <translation>[Màtérîàl prését ~~~~]</translation>
     </message>
     <message>
       <source>Materials</source>
@@ -1859,6 +1919,10 @@
     <message>
       <source>Name</source>
       <translation>[Ñàmé ~]</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>[Ñéw ~]</translation>
     </message>
     <message>
       <source>New Script</source>
@@ -1879,6 +1943,10 @@
     <message>
       <source>No depth of field in this projection</source>
       <translation>[Ñö dépth öf fîéld îñ thîs pröjéçtîöñ ~~~~~~~~~~]</translation>
+    </message>
+    <message>
+      <source>No knot block found in the script</source>
+      <translation>[Ñö kñöt blöçk föûñd îñ thé sçrîpt ~~~~~~~~~]</translation>
     </message>
     <message>
       <source>No parameters. Declare one with  #define NAME 1 (float:0-2)</source>
@@ -1927,6 +1995,10 @@
     <message>
       <source>Open Script</source>
       <translation>[Öpéñ Sçrîpt ~~~]</translation>
+    </message>
+    <message>
+      <source>Open in Editor</source>
+      <translation>[Öpéñ îñ Édîtör ~~~~]</translation>
     </message>
     <message>
       <source>Open in {app}</source>
@@ -2059,6 +2131,10 @@
     <message>
       <source>Queued renders</source>
       <translation>[Qûéûéd réñdérs ~~~~]</translation>
+    </message>
+    <message>
+      <source>Random</source>
+      <translation>[Ràñdöm ~]</translation>
     </message>
     <message>
       <source>Rebuild first: the script changed since this build</source>
@@ -2257,6 +2333,10 @@
       <translation>[Sàvé Às… ~~]</translation>
     </message>
     <message>
+      <source>Save Knot Script</source>
+      <translation>[Sàvé Kñöt Sçrîpt ~~~~]</translation>
+    </message>
+    <message>
       <source>Save Preset</source>
       <translation>[Sàvé Prését ~~~]</translation>
     </message>
@@ -2301,6 +2381,10 @@
       <translation>[Sàvé às Mý Témplàté… ~~~~~~]</translation>
     </message>
     <message>
+      <source>Save as Script…</source>
+      <translation>[Sàvé às Sçrîpt… ~~~~]</translation>
+    </message>
+    <message>
       <source>Save the image, with a report beside it (PDF, HTML, Markdown or text)</source>
       <translation>[Sàvé thé îmàgé, wîth à répört bésîdé ît (PDF, HTML, Màrkdöwñ ör téxt) ~~~~~~~~~~~~~~~~~~~~]</translation>
     </message>
@@ -2343,6 +2427,10 @@
     <message>
       <source>Search examples</source>
       <translation>[Séàrçh éxàmplés ~~~~]</translation>
+    </message>
+    <message>
+      <source>Search knots</source>
+      <translation>[Séàrçh kñöts ~~~]</translation>
     </message>
     <message>
       <source>Search results</source>
@@ -2403,6 +2491,10 @@
     <message>
       <source>Shown channel: the image or one of its AOVs</source>
       <translation>[Shöwñ çhàññél: thé îmàgé ör öñé öf îts ÀÖVs ~~~~~~~~~~~~]</translation>
+    </message>
+    <message>
+      <source>Sidebar</source>
+      <translation>[Sîdébàr ~~]</translation>
     </message>
     <message>
       <source>Size</source>
@@ -2823,6 +2915,10 @@
     <message>
       <source>{app} was not found: set its path in Preferences ▸ Paths.</source>
       <translation>[{app} wàs ñöt föûñd: sét îts pàth îñ Préféréñçés ▸ Pàths. ~~~~~~~~~~~~~~~~~]</translation>
+    </message>
+    <message>
+      <source>{components} component(s) · {rows} object(s)</source>
+      <translation>[{components} çömpöñéñt(s) · {rows} öbjéçt(s) ~~~~~~~~~~~~~]</translation>
     </message>
     <message>
       <source>{count} cache folders removed; kernels compile again on the next start.</source>
