@@ -349,14 +349,16 @@ the repo’s own “build the primitive before the panel” instinct and keeps e
 
 ## 13. Next step
 
-Phases 0, 1, 2 and 3 are implemented (2026-11-23 / 2026-12-01 / 2026-12-01 / 2026-12-02). Phase 3 adds the
+Phases 0–4 are implemented (2026-11-23 / 2026-12-01 / 2026-12-01 / 2026-12-02 / 2026-12-02). Phase 3 added the
 **Knots** dock panel (`ui/panels/knots.py` + `knot_gallery.py`): a curated-knot gallery with cached thumbnails, a
 `knot NAME { … }` block editor with diagnostics, a live compute preview in its own render document, material /
-look / light-rig pickers, and New / Random / Load… / Save as Script… / Open in Editor. The saved text is an
-ordinary `#version 2` script (`knot_script()`), so it opens, builds, renders and exports through the existing
-document machinery. The next concrete action is Phase 4 (library completion and polish: more curated knots,
-categories, search ranking, knot parameters and camera framing); the KnotPlot ASCII conversion remains an open
-item (§9).
+look / light-rig pickers, and New / Random / Load… / Save as Script… / Open in Editor. Phase 4 completed the
+library (58 knots from KnotPlot's BFacf samples plus the hand-written trefoil/unknot/Hopf link) and the bundled
+knot example scripts (`resources/examples/knots`, an Examples gallery group), added the seven library categories
+and fuzzy-ranked search, framed thumbnails, the `#param` scale/turn sliders, a tube-radius control and an
+isometric camera that is written into the saved script. The saved text is an ordinary
+`#version 2` script (`knot_script()`), so it opens, builds, renders and exports through the existing document
+machinery. The KnotPlot ASCII conversion remains an open item (§9).
 
 ---
 
@@ -518,3 +520,38 @@ item (§9).
     269 passed (the 45 failures are the pre-existing theme screenshots, `test_sidebar.py`'s removed
     `window.sidebar`, `test_i18n.py` before the catalogue regeneration and this machine's CUDA device label);
     `tests/ui/test_knots_panel.py` and `test_layout.py` pass. The 1.5 golden corpus is unchanged (943).
+- **2026-12-02** — **Phase 4 implemented** — library completion and polish. Additive: no change to v1/v2
+  semantics or the 1.5 golden corpus.
+  - **Catalogue** (`core/scene/knot_library.toml`, `tools/convert_knots.py`, new): 55 knots converted from
+    KnotPlot's BFacf bead samples (prime 3_1–9_10, the torus family, composite `#` knots, cables and large
+    knots) plus the hand-written trefoil/unknot/Hopf link — 58 entries in seven gallery categories. The converter
+    centres and unit-scales each polyline, derives a tube radius from the bead spacing and assigns deterministic
+    colours; `--check` keeps the generated section fresh.
+  - **Categories** (`core/scene/knot.py`, `knot_library.py`): `Knot.category` (default `Classic` for script
+    blocks) and `categories()`; the TOML's `category` is loaded.
+  - **Gallery** (`ui/panels/knot_gallery.py`): a category combo (`All` plus the catalogue's groups and
+    `Examples`), fuzzy-ranked search reusing `ui/picker.py::fuzzy_score` (best match first, catalogue order as the
+    tie-break) and auto-framed thumbnails (`script_view=False`, `STYLE = 2` invalidates the old tiles).
+  - **Examples source** (`resources/examples/knots/*.es`, `knot_gallery.py`): three bundled knot scripts
+    (`Golden Loop`, `Linked Rings`, `Eight Nineteen`) join the curated catalogue in the gallery's `Examples`
+    group. Their first `knot NAME { … }` block is extracted with `core.lang.v2.blocks.extract_blocks`, the tile
+    shows the example's own camera and look (`script_view=True`), and picking one loads its block into the panel;
+    Random draws from both sources.
+  - **Parameters** (`core/scene/knot_script.py`, `ui/panels/knots.py`): `knot_param()` writes `#param` lines;
+    `knot_script(..., params=..., transform=...)` puts a transformation before the call. The panel's Scale and
+    Turn spin boxes emit `#param knot_scale …` / `#param knot_turn …` and
+    `{ s (knot_scale) ry (knot_turn) }`; Radius rewrites every component's `radius` in the block. Loading a
+    script restores both parameters.
+  - **Camera** (`ui/panels/knots.py`): the preview and the saved script use an isometric `standard_view("iso")`
+    framing of the knot bounds; Frame re-fits, a resize re-frames, and a `camera { … }` block is written into the
+    saved script.
+  - **Tests**: `tests/unit/core/test_knot_library.py` (58 entries, categories, centred/unit-scaled conversion,
+    the Hopf link), `test_knot_script.py` (`#param` transform reaches the call) and
+    `tests/ui/test_knots_panel.py` (category filter, ranked search, scale/turn parameters, radius rewrite, framed
+    camera, parameter round trip, the bundled examples and their build, random excludes the loaded entry) —
+    20 UI cases.
+  - **Docs**: docs/14 §3 describes the Phase 4 panel; §13 above is updated.
+  - **Gates**: `ruff check` and `ruff format --check` on the changed files, `mypy --strict` on the changed modules
+    (the same 12 pre-existing UI errors), `lint-imports` (2 contracts), `tools/check_sizes.py` (0),
+    `tools/gen_reference.py --check` and `tools/update_translations.py --check` green. `tests/ui/test_knots_panel.py`
+    passes (18 cases); the 1.5 golden corpus is unchanged (943).

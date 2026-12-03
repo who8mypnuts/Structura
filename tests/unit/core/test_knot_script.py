@@ -21,7 +21,7 @@ from structura.core.scene.ir import PrimitiveKind as K
 from structura.core.scene.ir import SceneIR
 from structura.core.scene.knot import beads_of, closed_of, radius_of
 from structura.core.scene.knot_library import knots
-from structura.core.scene.knot_script import knot_block, knot_name, knot_script
+from structura.core.scene.knot_script import knot_block, knot_name, knot_param, knot_script
 from structura.preview.instances import preview_scene
 
 TREFOIL = """#version 2
@@ -135,6 +135,19 @@ def test_a_saved_knot_is_an_ordinary_structure() -> None:
     assert analyze(script).ok  # no diagnostics: it compiles, lints and estimates like any script
     assert [K(k) for k in _build(script).kind] == [K.KNOT]
     assert _build(script).tags[_build(script).tag[0]] == "gold"
+
+
+def test_knot_parameters_and_transform_reach_the_call() -> None:
+    """Phase 4: a '#param' slider scales the knot through the call's transformation."""
+    text = knot_script(
+        knots()["trefoil"],
+        params=(knot_param("knot_scale", 2.0, 0.25, 4.0, "Knot scale"),),
+        transform="{ s (knot_scale) }",
+    )
+    assert '#param knot_scale float = 2.0 range 0.25..4.0 "Knot scale"' in text
+    assert "{ s (knot_scale) } knot[trefoil]" in text
+    scene = _build(text)
+    assert np.linalg.norm(scene.xform[0][:3, 0]) == pytest.approx(2.0)
 
 
 def test_the_emitter_writes_the_colour_and_a_script_safe_name() -> None:

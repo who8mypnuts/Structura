@@ -1777,11 +1777,19 @@
       <translation type="unfinished" />
     </message>
     <message>
+      <source>Knot category</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Knot name</source>
       <translation type="unfinished" />
     </message>
     <message>
       <source>Knot preview</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Knot scale</source>
       <translation type="unfinished" />
     </message>
     <message>
@@ -2133,6 +2141,10 @@
       <translation>Eingereihte Renderings</translation>
     </message>
     <message>
+      <source>Radius</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Random</source>
       <translation type="unfinished" />
     </message>
@@ -2417,6 +2429,10 @@
       <translation>Speichern fehlgeschlagen: {error}</translation>
     </message>
     <message>
+      <source>Scale</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <source>Script editor</source>
       <translation>Skripteditor</translation>
     </message>
@@ -2666,6 +2682,14 @@
     </message>
     <message>
       <source>Tracing…</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Tube radius</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <source>Turn</source>
       <translation type="unfinished" />
     </message>
     <message>

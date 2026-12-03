@@ -1777,12 +1777,20 @@
       <translation>[Kñöt blöçk ~~~]</translation>
     </message>
     <message>
+      <source>Knot category</source>
+      <translation>[Kñöt çàtégörý ~~~]</translation>
+    </message>
+    <message>
       <source>Knot name</source>
       <translation>[Kñöt ñàmé ~~]</translation>
     </message>
     <message>
       <source>Knot preview</source>
       <translation>[Kñöt prévîéw ~~~]</translation>
+    </message>
+    <message>
+      <source>Knot scale</source>
+      <translation>[Kñöt sçàlé ~~~]</translation>
     </message>
     <message>
       <source>Knots</source>
@@ -2133,6 +2141,10 @@
       <translation>[Qûéûéd réñdérs ~~~~]</translation>
     </message>
     <message>
+      <source>Radius</source>
+      <translation>[Ràdîûs ~]</translation>
+    </message>
+    <message>
       <source>Random</source>
       <translation>[Ràñdöm ~]</translation>
     </message>
@@ -2417,6 +2429,10 @@
       <translation>[Sàvîñg fàîléd: {error} ~~~~~~]</translation>
     </message>
     <message>
+      <source>Scale</source>
+      <translation>[Sçàlé ~]</translation>
+    </message>
+    <message>
       <source>Script editor</source>
       <translation>[Sçrîpt édîtör ~~~]</translation>
     </message>
@@ -2667,6 +2683,14 @@
     <message>
       <source>Tracing…</source>
       <translation>[Tràçîñg… ~~]</translation>
+    </message>
+    <message>
+      <source>Tube radius</source>
+      <translation>[Tûbé ràdîûs ~~~]</translation>
+    </message>
+    <message>
+      <source>Turn</source>
+      <translation>[Tûrñ ~]</translation>
     </message>
     <message>
       <source>Turns</source>

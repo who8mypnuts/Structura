@@ -1,9 +1,11 @@
-"""Knots dock panel (KNOTS_TAB_PLAN Phase 3): gallery, block editor, live preview and a save-as-script flow.
+"""Knots dock panel (KNOTS_TAB_PLAN Phases 3 and 4): gallery, block editor, live preview, parameters and the
+save-as-script flow.
 
 The panel is the single knot surface: pick a curated knot (or a knot block from a script), edit its components
 and beads as text, see the built knot in a small compute viewport, and write it out as an ordinary
 '#version 2' EisenScript tab or file. Materials, looks and lighting rigs are the existing v2 blocks, so the
-saved structure renders and exports like any other script (``core.scene.knot_script`` is the emitter).
+saved structure renders and exports like any other script (``core.scene.knot_script`` is the emitter). Phase 4
+adds the categorised catalogue, ranked search, knot-specific '#param' scale/turn sliders and a framed camera.
 
 The preview is a second ``ComputeViewport`` with its own render document, so it never replaces the main
 viewport's image. With STRUCTURA_PREVIEW=off (tests, headless use) the scene is still built and exposed for
@@ -19,9 +21,10 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QTimer, Signal, Slot
-from PySide6.QtGui import QShowEvent
+from PySide6.QtGui import QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
     QComboBox,
+    QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
@@ -37,11 +40,12 @@ from ...core.build.api import build_scene
 from ...core.lang.api import compile_script
 from ...core.lang.diagnostics import Diagnostic
 from ...core.lang.v2.knot_block import parse_knot
-from ...core.scene.camera import framed
+from ...core.scene.camera import Camera, standard_view
+from ...core.scene.camera_script import camera_text
 from ...core.scene.ir import SceneIR
 from ...core.scene.knot import Knot, KnotComponent
 from ...core.scene.knot_library import knots
-from ...core.scene.knot_script import knot_block, knot_name, knot_script
+from ...core.scene.knot_script import knot_block, knot_name, knot_param, knot_script
 from ...core.scene.light_rigs import apply_rig, rigs
 from ...core.scene.material import Material, presets
 from ...core.scene.material_script import material_text
@@ -61,7 +65,16 @@ KNOT_DOC = "viewport-knots"
 DEBOUNCE_MS = 150
 PREVIEW_HEIGHT = 180
 MATERIAL = "knot_material"
+SCALE_PARAM = "knot_scale"
+TURN_PARAM = "knot_turn"
 KNOT_BLOCK = re.compile(r"(?ms)^[ \t]*knot[ \t]+([A-Za-z_]\w*)[ \t]*\{(.*?)^[ \t]*\}")
+PARAM = re.compile(r"(?m)^[ \t]*#param[ \t]+([A-Za-z_]\w*)[ \t]+float[ \t]*=[ \t]*([-\d.]+)")
+RADIUS = re.compile(r"(?m)(\bradius[ \t]+)[-\d.]+")
+
+
+def param_value(text: str, name: str, default: float) -> float:
+    """A numeric '#param' default from a script (``default`` when it is not declared)."""
+    return next((float(m.group(2)) for m in PARAM.finditer(text) if m.group(1) == name), default)
 
 
 def starter_knot() -> Knot:
@@ -104,11 +117,32 @@ class KnotsPanel(QWidget):
         super().__init__(parent)
         self.current: Knot | None = None
         self.scene: SceneIR | None = None
+        self.camera: Camera | None = None
+        self._example: str | None = None  # the loaded bundled example's display name
         self._diagnostics: tuple[Diagnostic, ...] = ()
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(DEBOUNCE_MS)
         self._timer.timeout.connect(self.rebuild)
+        self._widgets(renders, runner)
+        self._buttons()
+        self._layout()
+        self._controls()
+        self.gallery.chosen.connect(self.load_knot)
+        self.gallery.example_chosen.connect(self.load_example)
+        self.name.textChanged.connect(self._timer.start)
+        self.body.textChanged.connect(self._timer.start)
+        self.material.currentTextChanged.connect(self.rebuild)
+        self.look.currentTextChanged.connect(self.rebuild)
+        self.rig.currentTextChanged.connect(self.rebuild)
+        self.scale.valueChanged.connect(self._timer.start)
+        self.turn.valueChanged.connect(self._timer.start)
+        self.radius.valueChanged.connect(self._set_radius_in_block)
+        self.new_knot()
+
+    # -- construction --------------------------------------------------------------------------------------
+    def _widgets(self, renders: RenderService, runner: JobRunner) -> None:
+        """Creates the gallery, editor, preview and control widgets."""
         self.gallery = KnotGallery(runner, self)
         self.name = QLineEdit()
         self.name.setAccessibleName(tr("Knot name"))
@@ -126,33 +160,30 @@ class KnotsPanel(QWidget):
         self.look.setAccessibleName(tr("Look"))
         self.rig = QComboBox()
         self.rig.setAccessibleName(tr("Light rig"))
+        self.scale = QDoubleSpinBox()
+        self.scale.setAccessibleName(tr("Knot scale"))
+        self.turn = QDoubleSpinBox()
+        self.turn.setAccessibleName(tr("Turn"))
+        self.radius = QDoubleSpinBox()
+        self.radius.setAccessibleName(tr("Tube radius"))
         self.preview = ComputeViewport(renders, self, doc=KNOT_DOC)
         self.preview.enabled = preferred_backend() != "off"
         self.preview.setFixedHeight(PREVIEW_HEIGHT)
         self.preview.setAccessibleName(tr("Knot preview"))
-        self._buttons()
-        self._layout()
-        self._controls()
-        self.gallery.chosen.connect(self.load_knot)
-        self.name.textChanged.connect(self._timer.start)
-        self.body.textChanged.connect(self._timer.start)
-        self.material.currentTextChanged.connect(self.rebuild)
-        self.look.currentTextChanged.connect(self.rebuild)
-        self.rig.currentTextChanged.connect(self.rebuild)
-        self.new_knot()
 
-    # -- construction --------------------------------------------------------------------------------------
     def _buttons(self) -> None:
         self.new_button = QPushButton(tr("New"))
         self.random_button = QPushButton(tr("Random"))
         self.load_button = QPushButton(tr("Load…"))
         self.save_button = QPushButton(tr("Save as Script…"))
         self.editor_button = QPushButton(tr("Open in Editor"))
+        self.frame_button = QPushButton(tr("Frame"))
         self.new_button.clicked.connect(self.new_knot)
         self.random_button.clicked.connect(self.random_knot)
         self.load_button.clicked.connect(self.load_dialog)
         self.save_button.clicked.connect(self.save_dialog)
         self.editor_button.clicked.connect(self.open_editor)
+        self.frame_button.clicked.connect(self.frame)
 
     def _layout(self) -> None:
         actions = QHBoxLayout()
@@ -162,9 +193,13 @@ class KnotsPanel(QWidget):
         output = QHBoxLayout()
         output.addWidget(self.save_button)
         output.addWidget(self.editor_button)
+        output.addWidget(self.frame_button)
         name = QFormLayout()
         name.addRow(tr("Name"), self.name)
         controls = QFormLayout()
+        controls.addRow(tr("Scale"), self.scale)
+        controls.addRow(tr("Turn"), self.turn)
+        controls.addRow(tr("Radius"), self.radius)
         controls.addRow(tr("Material"), self.material)
         controls.addRow(tr("Look"), self.look)
         controls.addRow(tr("Lights"), self.rig)
@@ -185,6 +220,37 @@ class KnotsPanel(QWidget):
         self.material.addItems([NONE, *sorted(presets())])
         self.look.addItems([NONE, *LOOKS])
         self.rig.addItems([NONE, *rigs()])
+        self.scale.setRange(0.25, 4.0)
+        self.scale.setSingleStep(0.05)
+        self.scale.setDecimals(2)
+        self.turn.setRange(0.0, 360.0)
+        self.turn.setSingleStep(5.0)
+        self.turn.setDecimals(0)
+        self.radius.setRange(0.005, 0.2)
+        self.radius.setSingleStep(0.005)
+        self.radius.setDecimals(3)
+        self._set_params(1.0, 0.0)
+
+    def _set_params(self, scale: float, turn: float) -> None:
+        """Sets the knot's '#param' defaults without starting a rebuild (the caller rebuilds)."""
+        for spin, value in ((self.scale, scale), (self.turn, turn)):
+            blocked = spin.blockSignals(True)
+            spin.setValue(value)
+            spin.blockSignals(blocked)
+
+    def _set_radius(self, radius: float) -> None:
+        """Sets the tube-radius control without rewriting the block (the block is already the source)."""
+        blocked = self.radius.blockSignals(True)
+        self.radius.setValue(radius)
+        self.radius.blockSignals(blocked)
+
+    def _set_radius_in_block(self) -> None:
+        """Radius: rewrites every component's 'radius' line, then rebuilds the knot."""
+        value = f"{self.radius.value():.3f}"
+        text = RADIUS.sub(lambda match: f"{match.group(1)}{value}", self.body.toPlainText())
+        if text != self.body.toPlainText():
+            self.body.setPlainText(text)  # starts the debounce timer
+        self.rebuild()
 
     # -- editing -------------------------------------------------------------------------------------------
     def load_knot(self, name: str) -> None:
@@ -192,10 +258,20 @@ class KnotsPanel(QWidget):
         knot = knots().get(name)
         if knot is None:
             return
+        self._example = None
         self.name.setText(knot.name)
         self.body.setPlainText(knot_body(knot))
         self.gallery.select(name)
+        self._set_params(1.0, 0.0)
+        self._set_radius(max(component.radius for component in knot.components))
         self.rebuild()
+
+    def load_example(self, name: str) -> None:
+        """Loads the first knot block of a bundled example script (the gallery's Examples group)."""
+        text = self.gallery.example_script(name)
+        if text is not None and self.load_text(text):
+            self._example = name
+            self.gallery.select(name)
 
     def load_text(self, text: str) -> bool:
         """Loads the first 'knot NAME { … }' block of a script; False when there is none."""
@@ -203,21 +279,40 @@ class KnotsPanel(QWidget):
         if match is None:
             self.message.emit(tr("No knot block found in the script"))
             return False
+        self._example = None
         self.name.setText(match.group(1))
         self.body.setPlainText(match.group(2).strip("\n"))
+        self._set_params(param_value(text, SCALE_PARAM, 1.0), param_value(text, TURN_PARAM, 0.0))
+        knot = self.knot()
+        if knot is not None:
+            self._set_radius(max(component.radius for component in knot.components))
         self.rebuild()
         return True
 
     def new_knot(self) -> None:
         """New: a small editable loop."""
+        self._example = None
         knot = starter_knot()
         self.name.setText(knot.name)
         self.body.setPlainText(knot_body(knot))
+        self._set_params(1.0, 0.0)
+        self._set_radius(max(component.radius for component in knot.components))
         self.rebuild()
 
+    def loaded(self) -> str | None:
+        """The loaded gallery entry's key: an example's display name or a curated knot's name."""
+        return self._example or (self.current.name if self.current is not None else None)
+
     def random_knot(self) -> None:
-        """Random: a curated knot, so the gallery stays the source of known knots."""
-        self.load_knot(random.choice(list(knots())))
+        """Random: a curated knot or bundled example other than the one already loaded."""
+        loaded = self.loaded()
+        choices = [("knot", name) for name in knots() if name != loaded]
+        choices += [("example", name) for name in self.gallery.example_names() if name != loaded]
+        kind, name = random.choice(choices)
+        if kind == "knot":
+            self.load_knot(name)
+        else:
+            self.load_example(name)
 
     def set_name(self, name: str) -> None:
         self._timer.stop()
@@ -244,6 +339,7 @@ class KnotsPanel(QWidget):
         if knot is None:
             return
         self.current = knot
+        self._set_radius(max(component.radius for component in knot.components))
         try:
             self.scene = build_scene(compile_script(self._script(knot)).program).scene
         except Exception as exc:  # a malformed extra block (material, render, rig) is still an editor error
@@ -259,7 +355,12 @@ class KnotsPanel(QWidget):
     def _script(self, knot: Knot) -> str:
         preset = self.material.currentText()
         tag = MATERIAL if preset != NONE else ""
-        text = knot_script(knot, tag=tag)
+        params = (
+            knot_param(SCALE_PARAM, self.scale.value(), 0.25, 4.0, tr("Knot scale")),
+            knot_param(TURN_PARAM, self.turn.value(), 0.0, 360.0, tr("Turn")),
+        )
+        transform = f"{{ s ({SCALE_PARAM}) ry ({TURN_PARAM}) }}"
+        text = knot_script(knot, tag=tag, params=params, transform=transform)
         if tag:
             text = put_block(text, "material", tag, material_text(Material(tag), preset))
         look = self.look.currentText()
@@ -276,7 +377,9 @@ class KnotsPanel(QWidget):
         knot = self.knot()
         if knot is None:
             raise ValueError(tr("Fix the knot block before saving"))
-        return self._script(knot)
+        text = self._script(knot)
+        camera = self.camera or self._frame_camera(knot)
+        return put_block(text, "camera", "", camera_text(camera, v2=True))
 
     def save_to(self, path: Path) -> bool:
         """Writes the composed script to ``path`` (no dialog; the Save as Script… flow's writing half)."""
@@ -313,13 +416,29 @@ class KnotsPanel(QWidget):
             self.load_text(Path(name).read_text(encoding="utf-8", errors="replace"))
 
     # -- preview -------------------------------------------------------------------------------------------
+    def _frame_camera(self, knot: Knot) -> Camera:
+        """A three-quarter camera that frames the knot (also written into the saved script)."""
+        low, high = knot_bounds(knot)
+        aspect = self.preview.width() / max(1, self.preview.height())
+        return standard_view("iso", np.asarray(low), np.asarray(high), aspect)
+
     def _show_scene(self, scene: SceneIR) -> None:
-        if not self.preview.enabled or not self.isVisible():
-            return
+        """Frames the built scene (also when the preview is off, so the saved camera is ready)."""
         bounds = preview_scene(scene)
         aspect = self.preview.width() / max(1, self.preview.height())
-        camera = framed(self.preview.camera(), bounds.lo, bounds.hi, aspect)
-        self.preview.set_scene(scene, camera)
+        self.camera = standard_view("iso", bounds.lo, bounds.hi, aspect)
+        if self.preview.enabled and self.isVisible():
+            self.preview.set_scene(scene, self.camera)
+
+    def frame(self) -> None:
+        """Frame: re-centre and fit the knot in the preview (and in the saved script's camera)."""
+        if self.scene is not None:
+            self._show_scene(self.scene)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if self.scene is not None:
+            self._show_scene(self.scene)
 
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
         super().showEvent(event)

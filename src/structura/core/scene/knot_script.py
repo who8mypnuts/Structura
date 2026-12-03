@@ -9,6 +9,7 @@ beads, closure, radius and per-component colours back (``core.lang.v2.knot_block
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
 from .knot import Knot, KnotComponent
 
@@ -73,7 +74,23 @@ def knot_block(knot: Knot) -> str:
     return "\n".join(lines)
 
 
-def knot_script(knot: Knot, *, tag: str = "") -> str:
+def knot_param(name: str, default: float, low: float, high: float, label: str) -> str:
+    """A '#param' line for a knot's slider (Phase 4: knot-specific parameters).
+
+    Args:
+        name: The parameter's script name (used by the call's transformation, e.g. 'knot_scale').
+        default: The slider's starting value.
+        low: The range's lower bound.
+        high: The range's upper bound.
+        label: The slider's label in the Parameters panel.
+
+    Returns:
+        The '#param NAME float = DEFAULT range LOW..HIGH "LABEL"' line.
+    """
+    return f'#param {name} float = {_number(default)} range {_number(low)}..{_number(high)} "{label}"'
+
+
+def knot_script(knot: Knot, *, tag: str = "", params: Sequence[str] = (), transform: str = "") -> str:
     """A complete script that draws a knot: the block and one call that draws it.
 
     A component's colour lives on its 'component' line, so the call needs no '{ color … }' prefix and the knot
@@ -82,6 +99,8 @@ def knot_script(knot: Knot, *, tag: str = "") -> str:
     Args:
         knot: The knot to save as a structure.
         tag: A material tag for the call ('knot[NAME]::TAG'), e.g. a 'material' block the script declares.
+        params: '#param' lines to declare at the top (``knot_param`` writes them).
+        transform: Transformations to put before the call ('s ( knot_scale )'), so the parameters move the knot.
 
     Returns:
         The '#version 2' script text (ends with a newline).
@@ -90,5 +109,7 @@ def knot_script(knot: Knot, *, tag: str = "") -> str:
         raise ValueError(f"knot {knot.name!r} has no components")
     name = knot_name(knot.name)
     heading = f"// {knot.name} — {knot.doc}" if knot.doc else f"// {knot.name}"
-    call = f"knot[{name}]" + (f"::{tag}" if tag else "")
-    return f"#version 2\n{heading}\n\n{knot_block(knot)}\n\n{call}\n"
+    prefix = f"{transform} " if transform else ""
+    call = f"{prefix}knot[{name}]" + (f"::{tag}" if tag else "")
+    preamble = "".join(f"{line}\n" for line in params)
+    return f"#version 2\n{preamble}{heading}\n\n{knot_block(knot)}\n\n{call}\n"

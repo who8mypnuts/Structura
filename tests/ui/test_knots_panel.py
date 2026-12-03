@@ -1,4 +1,5 @@
-"""The Knots dock panel (KNOTS_TAB_PLAN Phase 3): gallery, block editor, live rebuild and the save-as-script flow.
+"""The Knots dock panel (KNOTS_TAB_PLAN Phases 3 and 4): gallery, block editor, live rebuild, knot parameters,
+camera framing and the save-as-script flow.
 
 The window fixture sets STRUCTURA_PREVIEW=off and STRUCTURA_THUMBNAILS=off, so these tests assert the built
 scene and the emitted text, not pixels.
@@ -15,8 +16,9 @@ from structura.core.build.api import build_scene
 from structura.core.lang.api import compile_script
 from structura.core.scene.ir import PrimitiveKind as K
 from structura.core.scene.knot import beads_of, radius_of
-from structura.core.scene.knot_library import knots
+from structura.core.scene.knot_library import categories, knots
 from structura.ui.app_window import MainWindow
+from structura.ui.panels.knot_gallery import examples
 
 TINY = "#version 2\n\nknot tiny {\n  component closed false radius 0.05\n  bead 0 0 0\n  bead 1 0 0\n}\n\nknot[tiny]\n"
 
@@ -30,7 +32,7 @@ def test_the_knots_panel_is_a_side_panel_with_a_command(window: MainWindow) -> N
 
 def test_the_panel_starts_with_the_first_curated_knot(window: MainWindow) -> None:
     panel = window.knots
-    assert panel.gallery.names() == list(knots())
+    assert panel.gallery.names() == list(knots()) + panel.gallery.example_names()
     assert panel.current is not None and panel.current.name == "new_knot"
     assert panel.scene is not None and len(panel.scene) == 1
     assert not panel.diagnostics_for()
@@ -130,3 +132,108 @@ def test_new_random_and_load_text(window: MainWindow) -> None:
     knot = panel.knot()
     assert knot is not None and knot.name == "tiny" and len(knot.components[0].beads) == 2
     assert not panel.load_text("box")
+
+
+def test_the_gallery_lists_every_category(window: MainWindow) -> None:
+    gallery = window.knots.gallery
+    labels = [gallery.category.itemText(i) for i in range(gallery.category.count())]
+    assert labels == ["All", *categories(), "Examples"]
+
+
+def test_the_gallery_includes_the_bundled_examples(window: MainWindow) -> None:
+    """Phase 4: the gallery is populated from the curated library *and* the example scripts."""
+    gallery = window.knots.gallery
+    assert [example.name for example in examples()] == ["Eight Nineteen", "Golden Loop", "Linked Rings"]
+    assert gallery.example_names() == [example.name for example in examples()]
+    for example in examples():
+        scene = build_scene(compile_script(example.text).program).scene
+        assert [K(k) for k in scene.kind] == [K.KNOT] * len(example.knot.components)
+
+
+def test_the_examples_category_filters_and_loads_an_example(window: MainWindow) -> None:
+    panel = window.knots
+    gallery = panel.gallery
+    gallery.category.setCurrentText("Examples")
+    assert gallery.visible_names() == gallery.example_names()
+    gallery.list.itemDoubleClicked.emit(gallery.items["Linked Rings"])
+    assert panel.current is not None and panel.current.name == "hopf"
+    assert panel.loaded() == "Linked Rings"
+    assert "component" in panel.body.toPlainText()
+
+
+def test_the_category_filter_narrows_the_gallery(window: MainWindow) -> None:
+    gallery = window.knots.gallery
+    gallery.category.setCurrentText("Torus")
+    assert gallery.visible_names()
+    assert all(knots()[name].category == "Torus" for name in gallery.visible_names())
+    gallery.category.setCurrentText("Links")
+    assert gallery.visible_names() == ["hopf"]
+    gallery.category.setCurrentText("All")
+    assert set(gallery.visible_names()) == set(knots()) | set(gallery.example_names())
+
+
+def test_search_ranks_the_matches(window: MainWindow) -> None:
+    gallery = window.knots.gallery
+    gallery.search.setText("9")
+    visible = gallery.visible_names()
+    assert visible and visible[0] == "9_1"  # a name that starts with the query outranks later hits
+    assert all("9" in name for name in visible)
+    gallery.search.setText("zzz")
+    assert gallery.visible_names() == []
+
+
+def test_scale_and_turn_are_written_as_knot_parameters(window: MainWindow) -> None:
+    panel = window.knots
+    panel.load_knot("trefoil")
+    panel.scale.setValue(2.0)
+    panel.turn.setValue(90.0)
+    text = panel.script_text()
+    assert '#param knot_scale float = 2.0 range 0.25..4.0 "Knot scale"' in text
+    assert '#param knot_turn float = 90.0 range 0.0..360.0 "Turn"' in text
+    assert "{ s (knot_scale) ry (knot_turn) } knot[trefoil]" in text
+    scene = build_scene(compile_script(text).program).scene
+    assert np.linalg.norm(scene.xform[0][:3, 0]) == pytest.approx(2.0)  # the scale parameter reached the knot
+    assert abs(scene.xform[0][0, 0]) < 1e-5  # and the 90° turn did too
+
+
+def test_the_radius_control_rewrites_every_component(window: MainWindow) -> None:
+    panel = window.knots
+    panel.load_knot("hopf")
+    panel.radius.setValue(0.075)
+    knot = panel.knot()
+    assert knot is not None and len(knot.components) == 2
+    assert all(component.radius == pytest.approx(0.075) for component in knot.components)
+    assert panel.current is not None
+    assert all(component.radius == pytest.approx(0.075) for component in panel.current.components)
+
+
+def test_the_saved_script_has_a_framed_camera(window: MainWindow) -> None:
+    panel = window.knots
+    panel.load_knot("trefoil")
+    panel.frame()
+    assert panel.camera is not None
+    text = panel.script_text()
+    assert "camera {" in text and "position" in text and "target" in text
+    scene = build_scene(compile_script(text).program).scene
+    assert scene.declarations is not None and scene.declarations.camera
+    assert panel.camera.distance > 0.0 and np.all(np.isfinite(panel.camera.eye))
+
+
+def test_load_text_restores_the_knot_parameters(window: MainWindow) -> None:
+    panel = window.knots
+    panel.load_knot("trefoil")
+    panel.scale.setValue(1.5)
+    panel.turn.setValue(45.0)
+    assert panel.load_text(panel.script_text())
+    assert panel.scale.value() == pytest.approx(1.5)
+    assert panel.turn.value() == pytest.approx(45.0)
+
+
+def test_random_does_not_pick_the_loaded_entry_again(window: MainWindow) -> None:
+    panel = window.knots
+    panel.load_knot("trefoil")
+    previous = panel.loaded()
+    for _ in range(10):
+        panel.random_knot()
+        assert panel.loaded() is not None and panel.loaded() != previous
+        previous = panel.loaded()

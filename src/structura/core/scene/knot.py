@@ -49,11 +49,14 @@ class Knot:
         name: The catalogue or block name.
         doc: One line on what the knot is (empty for a script's 'knot NAME { … }' block).
         components: Its components in order.
+        category: The catalogue's gallery group ('Torus', 'Prime', 'Composite', 'Links' …); empty for a knot
+            declared in a script.
     """
 
     name: str
     doc: str
     components: tuple[KnotComponent, ...]
+    category: str = ""
 
 
 def payload(component: KnotComponent) -> np.ndarray:
