@@ -12,6 +12,7 @@ import numpy as np
 from ...errors import BuildError, UnresolvedRuleError
 from ...scene.declarations import SceneDeclarations
 from ...scene.knot import KNOT_AUX_STRIDE, Knot, colour_row, payload
+from ...scene.knot_smooth import smooth_component
 from ..ast import CallAction, SetAction
 from ..catalog import v2_primitives
 from ..resolve import KNOT, ResolvedRule, RuleKind, RuleSet
@@ -220,7 +221,7 @@ def _knot_payloads(rule: ResolvedRule, knots: Mapping[str, Knot]) -> tuple[list[
     if knot is None:
         hint = f"no 'knot {rule.knot} {{ … }}' block"
         raise UnresolvedRuleError(f"Unable to resolve rule: {rule.name} ({hint})", rule.name)
-    return [payload(c) for c in knot.components], [colour_row(c) for c in knot.components]
+    return [payload(smooth_component(c)) for c in knot.components], [colour_row(c) for c in knot.components]
 
 
 def _append_rule(

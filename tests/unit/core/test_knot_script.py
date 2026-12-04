@@ -22,6 +22,7 @@ from structura.core.scene.ir import SceneIR
 from structura.core.scene.knot import beads_of, closed_of, radius_of
 from structura.core.scene.knot_library import knots
 from structura.core.scene.knot_script import knot_block, knot_name, knot_param, knot_script
+from structura.core.scene.knot_smooth import smooth_beads
 from structura.preview.instances import preview_scene
 
 TREFOIL = """#version 2
@@ -34,6 +35,19 @@ knot trefoil {
 }
 
 { s 3 } knot[trefoil]
+"""
+
+SMOOTHABLE = """#version 2
+
+knot loop {
+  component closed true radius 0.02
+  bead 0 0 0
+  bead 1 0 0
+  bead 1 1 0
+  bead 0 1 0
+}
+
+knot[loop]
 """
 
 
@@ -52,10 +66,23 @@ def test_a_knot_block_builds_a_knot_scene() -> None:
     scene = _build(TREFOIL)
     assert [K(k) for k in scene.kind] == [K.KNOT]
     payload = scene.aux_k[0]
-    assert int(payload[0]) == 3
-    _assert_beads(payload, ((0.53, 0.0, 0.0), (0.5, 0.1, 0.02), (0.4, 0.2, 0.03)))
+    authored = ((0.53, 0.0, 0.0), (0.5, 0.1, 0.02), (0.4, 0.2, 0.03))
+    assert int(payload[0]) == len(smooth_beads(authored, True, 0.06))
+    _assert_beads(payload, smooth_beads(authored, True, 0.06))
     assert closed_of(payload) and radius_of(payload) == pytest.approx(0.06)
     assert np.allclose(scene.xform[0][:, 0], [3.0, 0.0, 0.0])  # '{ s 3 }' reaches the knot like any primitive
+
+
+def test_a_knot_block_builds_a_smoothed_payload_but_keeps_the_authored_block() -> None:
+    scene = _build(SMOOTHABLE)
+    payload = scene.aux_k[0]
+    authored = ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 1.0, 0.0), (0.0, 1.0, 0.0))
+    smoothed = smooth_beads(authored, True, 0.02)
+    assert len(smoothed) == 16  # two Chaikin passes
+    assert int(payload[0]) == len(smoothed)
+    _assert_beads(payload, smoothed)
+    assert beads_of(payload)[0] != pytest.approx(authored[0])  # the payload is the rendered representation
+    assert SMOOTHABLE.count("  bead ") == len(authored)  # the block text still holds the authored beads
 
 
 def test_a_link_builds_one_row_per_component() -> None:
@@ -82,6 +109,9 @@ def test_a_script_knot_tessellates_and_previews() -> None:
     mesh = tessellate(scene, TessOptions(lod="ultra"))
     assert mesh.triangles > 100 and np.allclose(np.linalg.norm(mesh.normals, axis=1), 1.0, atol=1e-4)
     assert len(preview_scene(scene).triangles) > 100
+    edges = np.sort(np.concatenate([mesh.indices[:, [0, 1]], mesh.indices[:, [1, 2]], mesh.indices[:, [2, 0]]]), axis=1)
+    _, counts = np.unique(edges, axis=0, return_counts=True)
+    assert (counts != 2).sum() == 0  # one watertight tube, not separate per-span cylinders
 
 
 @pytest.mark.parametrize("name", sorted(knots()))
@@ -90,7 +120,7 @@ def test_the_emitter_round_trips_every_curated_knot(name: str) -> None:
     scene = _build(knot_script(knot))
     assert len(scene) == len(knot.components)
     for i, (row, component) in enumerate(zip(scene.aux_k, knot.components, strict=True)):
-        _assert_beads(row, component.beads)
+        _assert_beads(row, smooth_beads(component.beads, component.closed, component.radius))
         assert closed_of(row) is component.closed
         assert radius_of(row) == pytest.approx(component.radius)
         assert float(row[3 * int(row[0]) + 2]) == pytest.approx(component.radius)

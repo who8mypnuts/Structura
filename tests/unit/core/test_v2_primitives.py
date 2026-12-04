@@ -12,6 +12,7 @@ from structura.core.lang.analysis import analyze
 from structura.core.lang.api import compile_script
 from structura.core.scene.ir import KNOT_AUX_STRIDE, SceneIR
 from structura.core.scene.ir import PrimitiveKind as K
+from structura.core.scene.knot_smooth import smooth_beads
 from structura.preview.instances import preview_scene
 
 
@@ -34,7 +35,10 @@ def test_a_knot_allocates_a_row_of_the_knot_aux_table() -> None:
     assert [K(k) for k in scene.kind] == [K.KNOT]
     assert scene.aux.tolist() == [0] and scene.aux_data.shape[0] == 0  # no classic aux row
     assert scene.aux_k.shape == (1, KNOT_AUX_STRIDE)  # one knot payload row
-    assert int(scene.aux_k[0, 0]) == 3 and scene.aux_k[0, 10] == 1.0  # three beads, closed
+    smoothed = smooth_beads(((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 1.0, 0.0)), True, 0.02)
+    n = int(scene.aux_k[0, 0])
+    assert n == len(smoothed) == 12  # three beads, two Chaikin passes
+    assert scene.aux_k[0, 3 * n + 1] == 1.0  # closed
 
 
 def test_v1_keeps_its_meaning() -> None:
