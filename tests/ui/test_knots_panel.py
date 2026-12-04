@@ -17,6 +17,7 @@ from structura.core.lang.api import compile_script
 from structura.core.scene.ir import PrimitiveKind as K
 from structura.core.scene.knot import beads_of, radius_of
 from structura.core.scene.knot_library import categories, knots
+from structura.core.scene.knot_smooth import smooth_beads
 from structura.ui.app_window import MainWindow
 from structura.ui.panels.knot_gallery import examples
 
@@ -56,8 +57,9 @@ def test_editing_the_block_rebuilds_the_scene(window: MainWindow) -> None:
     panel.rebuild()
     assert panel.scene is not None and [K(k) for k in panel.scene.kind] == [K.KNOT]
     payload = panel.scene.aux_k[0]
-    assert int(payload[0]) == 3
-    assert beads_of(payload)[1] == pytest.approx((1.0, 0.0, 0.0))
+    smoothed = smooth_beads(((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 1.0, 0.0)), True, 0.1)
+    assert int(payload[0]) == len(smoothed)
+    assert beads_of(payload)[1] == pytest.approx(smoothed[1])
     assert radius_of(payload) == pytest.approx(0.1)
     assert not panel.diagnostics_for()
 

@@ -36,7 +36,7 @@ from ..i18n import tr
 from ..picker import fuzzy_score
 
 TILE = (104, 78)  # two columns fit the side bar
-STYLE = 2  # thumbnail rendering version (2: framed knots and example script views)
+STYLE = 3  # thumbnail rendering version (3: smoothed, continuous knot tubes)
 CACHE = Path(platformdirs.user_cache_dir("structura")) / "knot-thumbnails"
 RESOURCES = Path(__file__).resolve().parents[2] / "resources"
 EXAMPLES = RESOURCES / "examples" / "knots"
