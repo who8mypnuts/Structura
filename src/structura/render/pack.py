@@ -140,13 +140,36 @@ def _solids(ctx: _Ctx, rows: np.ndarray, kind: int, shape: np.ndarray | float) -
     return f, u, lo, hi
 
 
+def _knot_bounds(scene: SceneIR, rows: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """World AABBs of knot tubes: the beads' own frame expanded by the tube radius (knots are not unit-cube
+    primitives; their beads are authored around the origin)."""
+    lo = np.empty((len(rows), 3), np.float32)
+    hi = np.empty((len(rows), 3), np.float32)
+    for i, row in enumerate(rows):
+        x = scene.xform[row].astype(np.float64)
+        index = int(scene.aux[row])
+        if index < 0:
+            lo[i], hi[i] = box_bounds(x[None, :, :])
+            continue
+        payload = scene.aux_k[index]
+        n = int(payload[0])
+        if n <= 0:
+            lo[i], hi[i] = box_bounds(x[None, :, :])
+            continue
+        beads = payload[1 : 1 + 3 * n].reshape(n, 3).astype(np.float64)
+        radius = float(payload[3 * n + 2])
+        world = beads @ x[:, :3].T + x[:, 3]
+        pad = radius * np.linalg.norm(x[:, :3], axis=1)
+        lo[i], hi[i] = world.min(axis=0) - pad, world.max(axis=0) + pad
+    return lo, hi
+
+
 def _knots(ctx: _Ctx, rows: np.ndarray) -> tuple[np.ndarray, ...]:
-    """Knot primitives: the payload row (bead count, beads, closed, radius) in the shape slot, the knot's own
-    world AABB being its beads' frame (the tube lives in the unit cube like every primitive)."""
+    """Knot primitives: the payload row (bead count, beads, closed, radius) in the shape slot."""
     f, u = ctx.records(RK_KNOT, rows)
     f[:, :12] = inverse_rows(ctx.scene.xform[rows])
     f[:, 16] = ctx.scene.aux[rows]
-    lo, hi = box_bounds(ctx.scene.xform[rows])
+    lo, hi = _knot_bounds(ctx.scene, rows)
     return f, u, lo, hi
 
 

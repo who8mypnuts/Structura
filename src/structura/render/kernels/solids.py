@@ -27,7 +27,7 @@ from structura.kernels.skl import (
 )
 
 from .hit import Hit, miss, normal_to_world, safe_inverse, to_object
-from .shapes import unit_box_span
+from .shapes import box_span, unit_box_span
 
 RK_ELLIPSOID, RK_CYLINDER, RK_TORUS, RK_KNOT = 5, 6, 7, 8
 TORUS_STEPS = 128
@@ -189,14 +189,22 @@ def hit_knot(prim_f: Buf[f32], base: u32, o: vec3, d: vec3, t_min: f32, t_max: f
     the beads, the closed flag and the radius; the payload row is the shape slot prim_f[base + 16])."""
     oo = to_object(prim_f, base, o, 1.0)
     dd = to_object(prim_f, base, d, 0.0)
-    span = unit_box_span(oo, safe_inverse(dd))
+    off = u32(prim_f[base + 16]) * KNOT_STRIDE  # the payload row index is stored as a float in the shape slot
+    count = min(u32(knot_f[off]), u32(KNOT_BEADS))  # clamped: a corrupt payload must not loop out of bounds
+    if count == 0:
+        return miss()
+    radius = knot_f[off + 3 * count + 2]
+    closed = knot_f[off + 3 * count + 1] > 0.5
+    lo = vec3(knot_f[off + 1], knot_f[off + 2], knot_f[off + 3])
+    hi = lo
+    for i in range(1, count):
+        p = vec3(knot_f[off + 1 + 3 * i], knot_f[off + 2 + 3 * i], knot_f[off + 3 + 3 * i])
+        lo = min(lo, p)
+        hi = max(hi, p)
+    span = box_span(oo, safe_inverse(dd), lo - vec3(radius), hi + vec3(radius))
     speed = length(dd)
     if span.far < span.near or span.far < t_min or span.near > t_max or speed <= 0.0:
         return miss()
-    off = u32(prim_f[base + 16]) * KNOT_STRIDE  # the payload row index is stored as a float in the shape slot
-    count = min(u32(knot_f[off]), u32(KNOT_BEADS))  # clamped: a corrupt payload must not loop out of bounds
-    radius = knot_f[off + 3 * count + 2]
-    closed = knot_f[off + 3 * count + 1] > 0.5
     t = max(span.near, t_min)
     end = span.far if span.far < t_max else t_max
     for _k in range(KNOT_STEPS):
@@ -207,9 +215,9 @@ def hit_knot(prim_f: Buf[f32], base: u32, o: vec3, d: vec3, t_min: f32, t_max: f
         for i in range(count):
             j = i + 1
             if j >= count:
-                if not closed:
+                if not closed and count > 1:
                     continue
-                j = 0
+                j = 0  # a closed loop wraps; an open one-bead component is a sphere
             a = vec3(knot_f[off + 1 + 3 * i], knot_f[off + 2 + 3 * i], knot_f[off + 3 + 3 * i])
             b = vec3(knot_f[off + 1 + 3 * j], knot_f[off + 2 + 3 * j], knot_f[off + 3 + 3 * j])
             seg = knot_seg(oo, dd, a, b, radius, t)

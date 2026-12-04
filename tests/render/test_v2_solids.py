@@ -107,6 +107,8 @@ def test_a_knot_packs_into_the_knot_primitive() -> None:
     assert n == 16  # the closed loop's bead count
     assert float(payload[3 * n + 1]) == 1.0  # closed
     assert float(payload[3 * n + 2]) == pytest.approx(0.1)  # the tube radius
+    assert np.allclose(packed.lo[0], [0.15, 0.15, 0.4], atol=1e-6)  # the beads' frame, not the unit cube
+    assert np.allclose(packed.hi[0], [0.85, 0.85, 0.6], atol=1e-6)
 
 
 def test_a_knot_tessellates_into_a_smooth_tube() -> None:
@@ -122,6 +124,19 @@ def test_a_knot_silhouette_matches_the_tessellated_tube(closed: bool) -> None:
     analytic, meshed = _coverage(scene, scene), _coverage(_as_triangles(scene), scene)
     assert analytic.mean() > 0.02
     assert np.abs(analytic - meshed).mean() < 0.01, f"knot closed={closed}: silhouettes differ"
+
+
+def test_a_knot_authored_around_the_origin_is_not_clipped_by_the_unit_cube() -> None:
+    """The catalogue's beads are centred on the origin, not in [0,1]³: the frame and the SDF must use them."""
+    ring = [(0.25 * math.cos(2 * math.pi * i / 16), 0.25 * math.sin(2 * math.pi * i / 16), 0.0) for i in range(16)]
+    centred = _knot_scene(ring, True)
+    shifted = _knot_scene([(x + 0.5, y + 0.5, z + 0.5) for x, y, z in ring], True)
+    assert abs(_coverage(centred, centred).mean() - _coverage(shifted, shifted).mean()) < 0.01
+
+
+def test_an_open_one_bead_knot_is_a_sphere() -> None:
+    scene = _knot_scene([(0.5, 0.5, 0.5)], False, radius=0.2)
+    assert _coverage(scene, scene).mean() > 0.01
 
 
 def test_a_knot_subset_reindexes_its_own_payload_table() -> None:

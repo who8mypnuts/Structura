@@ -12,11 +12,17 @@ class Span:
 
 
 @func(exact=True)
+def box_span(o: vec3, inv: vec3, lo: vec3, hi: vec3) -> Span:
+    """Entry/exit parameters of the ray o + t·d (inv = 1/d) with an axis-aligned box (far < near: miss)."""
+    t0 = (lo - o) * inv
+    t1 = (hi - o) * inv
+    return Span(max3(min(t0, t1)), min3(max(t0, t1)))
+
+
+@func(exact=True)
 def unit_box_span(o: vec3, inv: vec3) -> Span:
     """Entry/exit parameters of the ray o + t·d (inv = 1/d) with the unit cube [0,1]³ (far < near: miss)."""
-    t0 = (vec3(0.0) - o) * inv
-    t1 = (vec3(1.0) - o) * inv
-    return Span(max3(min(t0, t1)), min3(max(t0, t1)))
+    return box_span(o, inv, vec3(0.0), vec3(1.0))
 
 
 @func(exact=True)
