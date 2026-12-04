@@ -305,8 +305,10 @@ the repo’s own “build the primitive before the panel” instinct and keeps e
    should be the default for knot relaxation.
 2. **ASCII format ambiguity:** leading integers in `demos/*.ascii` need confirmation (coords/KnotPlot tooling)
    before a parser exists.
-3. **Knot geometry fidelity:** Catmull-Rom smoothing vs linear bead segments; tube radius units (world units
-   vs object units); `nseg`/`ncurve`/`twfix` behaviour for knots.
+3. **Knot geometry fidelity:** resolved by `planning/KNOTS_TUBE_PLAN.md`. The rendered beads are smoothed with
+   two Chaikin passes at compile time, then swept as one continuous tube per component; the tube radius is in
+   object units and scales with the instance. Catmull-Rom smoothing, KnotPlot's `nseg`/`ncurve`/`twfix` display
+   settings and per-component width are not imported.
 4. **Crossings / over-under:** catalogue knots may store crossing pairs; user-created knots derive them from
    the embedding — document the difference.
 5. **Performance:** 3,000+ knot library; per-knot builds; thumbnails.
@@ -555,3 +557,11 @@ machinery. The KnotPlot ASCII conversion remains an open item (§9).
     (the same 12 pre-existing UI errors), `lint-imports` (2 contracts), `tools/check_sizes.py` (0),
     `tools/gen_reference.py --check` and `tools/update_translations.py --check` green. `tests/ui/test_knots_panel.py`
     passes (18 cases); the 1.5 golden corpus is unchanged (943).
+
+- **2026-12-03** — **Tube and smoothing fix** — the knot tessellator no longer draws one capped cylinder per
+  bead span. The compile-time payload is smoothed with two Chaikin passes (adaptive to `MAX_BEADS`, with a
+  non-adjacent clearance guard), and `core/geometry/knot_sweep.py` sweeps one continuous tube per component:
+  shared rings, parallel-transport frames, a distributed closure twist and hemispherical caps at open ends. The
+  tube is built in object space and transformed by the instance affine, so the radius scales with `{ s … }`.
+  The precision renderer reads the same smoothed payload; a one-bead open component is now a sphere. Thumbnail
+  `STYLE` is 3. Additive: the 1.5 golden corpus is unchanged (943).

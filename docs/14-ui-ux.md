@@ -85,6 +85,12 @@
 | Activity | All Jobs with lane, state and duration (a debug aid, hidden by default) | ✅ |
 | **Variation Explorer** | §5.3 | ✅ seeds and parameters, Expand Around This |
 
+**Knot limitations.** Knot components are smoothed bead polylines rendered as continuous tubes: two Chaikin
+passes at compile time round the catalogue's lattice corners, and open ends get hemispherical caps. The tube
+radius is in object units, so it scales with the knot's `{ s … }` transform. Over/under crossings are derived
+from the 3D embedding; KnotPlot display settings (`nseg`, `ncurve`, `twfix`) and crossing/invariant data are not
+imported. The panel edits the block text only; it does not run relaxation or topology-changing operations.
+
 
 ## 4. Commands, menus, shortcuts
 
