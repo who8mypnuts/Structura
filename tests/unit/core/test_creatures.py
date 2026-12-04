@@ -47,8 +47,17 @@ def test_medusa_exposes_its_anatomy_as_parameters() -> None:
     analysis = analyze((FOLDER / "medusa.es").read_text(encoding="utf-8"))
     by_name = {p.name: p for p in analysis.parameters}
     assert set(by_name) >= {
-        "radius", "tentacles", "segments", "bend", "taper",
-        "oral", "lobes", "fringe", "fringe_depth", "bell_color", "tent_color",
+        "radius",
+        "tentacles",
+        "segments",
+        "bend",
+        "taper",
+        "oral",
+        "lobes",
+        "fringe",
+        "fringe_depth",
+        "bell_color",
+        "tent_color",
     }
     assert by_name["tentacles"].kind == "int"
     assert by_name["bend"].kind == "float"
