@@ -18,6 +18,8 @@ from structura.core.scene.ir import PrimitiveKind as K
 from structura.core.scene.knot import beads_of, radius_of
 from structura.core.scene.knot_library import categories, knots
 from structura.core.scene.knot_smooth import smooth_beads
+from structura.render.api import script_settings
+from structura.render.post import look_named
 from structura.ui.app_window import MainWindow
 from structura.ui.panels.knot_gallery import examples
 
@@ -97,6 +99,50 @@ def test_material_look_and_light_rig_reach_the_saved_script(window: MainWindow) 
     scene = build_scene(compile_script(text).program).scene
     assert [K(k) for k in scene.kind] == [K.KNOT]
     assert "knot_material" in scene.tags
+
+
+def test_the_material_preset_reaches_the_built_scene(window: MainWindow) -> None:
+    """The block names the preset and leaves its fields to it, so the knot really is glass (not the default)."""
+    panel = window.knots
+    panel.load_knot("trefoil")
+    panel.material.setCurrentText("glass")
+    assert panel.scene is not None and panel.scene.declarations is not None
+    material = panel.scene.declarations.materials["knot_material"]
+    assert material.transmission == pytest.approx(1.0)
+    assert material.roughness == pytest.approx(0.0)
+    assert material.ior == pytest.approx(1.5)
+    assert tuple(material.base) == pytest.approx((1.0, 1.0, 1.0))
+
+
+def test_the_look_reaches_the_built_post(window: MainWindow) -> None:
+    panel = window.knots
+    panel.load_knot("trefoil")
+    panel.look.setCurrentText("Neon")
+    assert panel.scene is not None
+    assert script_settings(panel.scene).post == look_named("Neon")
+
+
+def test_the_light_rig_reaches_the_built_scene(window: MainWindow) -> None:
+    panel = window.knots
+    panel.load_knot("trefoil")
+    panel.rig.setCurrentText("Studio softbox")
+    assert panel.scene is not None and panel.scene.declarations is not None
+    assert [light.name for light in panel.scene.declarations.lights] == ["rig_key", "rig_fill", "rig_rim"]
+    assert panel.scene.declarations.environment
+
+
+def test_the_panel_preview_path_traces_the_script(window: MainWindow) -> None:
+    """The live preview must use the script's integrator, lights, material and look, not the neutral quick preview."""
+    panel = window.knots
+    panel.load_knot("trefoil")
+    panel.look.setCurrentText("Neon")
+    preview = panel.preview
+    assert preview.rendered
+    preview.scene = panel.scene
+    settings = preview._settings(fast=False)
+    assert settings.integrator == "path"
+    assert settings.samples == preview.idle_samples
+    assert settings.post == look_named("Neon")
 
 
 def test_save_to_writes_a_script_that_builds_and_opens(window: MainWindow, tmp_path: Path) -> None:

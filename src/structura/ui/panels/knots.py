@@ -8,7 +8,8 @@ saved structure renders and exports like any other script (``core.scene.knot_scr
 adds the categorised catalogue, ranked search, knot-specific '#param' scale/turn sliders and a framed camera.
 
 The preview is a second ``ComputeViewport`` with its own render document, so it never replaces the main
-viewport's image. With STRUCTURA_PREVIEW=off (tests, headless use) the scene is still built and exposed for
+viewport's image. It path traces the composed script, so the chosen material, look and light rig are what the
+user sees. With STRUCTURA_PREVIEW=off (tests, headless use) the scene is still built and exposed for
 assertions; only the render request is skipped.
 """
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -47,7 +49,7 @@ from ...core.scene.knot import Knot, KnotComponent
 from ...core.scene.knot_library import knots
 from ...core.scene.knot_script import knot_block, knot_name, knot_param, knot_script
 from ...core.scene.light_rigs import apply_rig, rigs
-from ...core.scene.material import Material, presets
+from ...core.scene.material import presets
 from ...core.scene.material_script import material_text
 from ...core.scene.script_blocks import put_block
 from ...preview.instances import preview_scene
@@ -64,6 +66,7 @@ NONE = "—"
 KNOT_DOC = "viewport-knots"
 DEBOUNCE_MS = 150
 PREVIEW_HEIGHT = 180
+PREVIEW_SAMPLES = 32  # path-traced preview: materials, lights and looks need the real integrator
 MATERIAL = "knot_material"
 SCALE_PARAM = "knot_scale"
 TURN_PARAM = "knot_turn"
@@ -168,6 +171,8 @@ class KnotsPanel(QWidget):
         self.radius.setAccessibleName(tr("Tube radius"))
         self.preview = ComputeViewport(renders, self, doc=KNOT_DOC)
         self.preview.enabled = preferred_backend() != "off"
+        self.preview.rendered = True  # the script's material, light rig and look, not the neutral quick preview
+        self.preview.idle_samples = PREVIEW_SAMPLES
         self.preview.setFixedHeight(PREVIEW_HEIGHT)
         self.preview.setAccessibleName(tr("Knot preview"))
 
@@ -362,7 +367,9 @@ class KnotsPanel(QWidget):
         transform = f"{{ s ({SCALE_PARAM}) ry ({TURN_PARAM}) }}"
         text = knot_script(knot, tag=tag, params=params, transform=transform)
         if tag:
-            text = put_block(text, "material", tag, material_text(Material(tag), preset))
+            # The block starts from the preset; writing the default material would override the preset's fields.
+            material = replace(presets()[preset], name=tag)
+            text = put_block(text, "material", tag, material_text(material, preset))
         look = self.look.currentText()
         if look != NONE:
             text = put_block(text, "render", "", f"render {{ look {look.lower()} }}")

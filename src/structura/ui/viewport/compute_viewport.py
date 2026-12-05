@@ -53,6 +53,7 @@ class ComputeViewport(QWidget):
         self.scene: SceneIR | None = None
         self.enabled = True  # False: never render (tests, STRUCTURA_PREVIEW=off)
         self.rendered = False  # True: the Rendered view (path tracing) instead of the quick preview
+        self.idle_samples = RENDERED_SAMPLES  # samples a resting Rendered view converges to
         self.display = DISPLAY
         self.device = device  # compute.select name; "auto" = the best available (GPU first)
         self.device_label = ""
@@ -83,14 +84,14 @@ class ComputeViewport(QWidget):
 
     def _settings(self, fast: bool) -> RenderSettings:
         """Preview: the quick 'preview' integrator. Rendered view: the script's own render settings, path traced
-        progressively (one sample while moving, RENDERED_SAMPLES when the camera rests)."""
+        progressively (one sample while moving, ``idle_samples`` when the camera rests)."""
         scale = 0.5 if fast else 1.0
         w, h = max(8, int(self.width() * scale)), max(8, int(self.height() * scale))
         if not self.rendered or self.scene is None:
             return RenderSettings(width=w, height=h, samples=1 if fast else 4, samples_per_pass=1, integrator="preview")
         base = script_settings(self.scene)
         integrator = "classic" if base.integrator == "classic" else "path"
-        samples = 1 if fast else RENDERED_SAMPLES
+        samples = 1 if fast else self.idle_samples
         return replace(base, width=w, height=h, samples=samples, samples_per_pass=AUTO_PASSES, frame=False, aovs=False,
                        integrator=integrator)  # fmt: skip
 
